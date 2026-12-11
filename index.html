@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#008000">
+  <meta name="description" content="CHI-SHOPPING ONLINE - Duka la mtandaoni Tanzania.">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/icon-512.png">
+  <title>CHI-SHOPPING ONLINE</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; background: #fff; }
+    .loading { position: fixed; inset: 0; display: grid; place-items: center;
+      font: 16px Arial, sans-serif; color: #155724; background: #fff; z-index: 0; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; z-index: 1; }
+  </style>
+</head>
+<body>
+  <div class="loading">Inafungua CHI-SHOPPING ONLINE…</div>
+  <iframe title="CHI-SHOPPING ONLINE" src="https://script.google.com/macros/s/AKfycbxGXti_oMkpoPtDuwUUcxdELkI2JYeY4m9pVtkVxa2u-bDYL956imEwINT-0E0gp8-v/exec" allow="payment *; clipboard-read; clipboard-write"></iframe>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js").catch(err => console.log("SW:", err));
+      });
+    }
+  </script>
+</body>
+</html>
