@@ -1,30 +1,364 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="sw">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#008000">
-  <meta name="description" content="CHI-SHOPPING ONLINE - Duka la mtandaoni Tanzania.">
-  <link rel="manifest" href="/manifest.json">
-  <link rel="icon" href="/icons/icon-512.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#087f5b">
+
   <title>CHI-SHOPPING ONLINE</title>
+
+  <meta name="description" content="CHI-SHOPPING ONLINE - Duka la mtandaoni Tanzania. Nunua bidhaa kwa urahisi.">
+
+  <link rel="manifest" href="manifest.json">
+
   <style>
-    * { box-sizing: border-box; }
-    html, body { margin: 0; width: 100%; height: 100%; background: #fff; }
-    .loading { position: fixed; inset: 0; display: grid; place-items: center;
-      font: 16px Arial, sans-serif; color: #155724; background: #fff; z-index: 0; }
-    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; z-index: 1; }
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f6f7;
+      color: #222;
+    }
+
+    header {
+      background: #087f5b;
+      color: white;
+      text-align: center;
+      padding: 22px 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 25px;
+    }
+
+    header p {
+      margin-bottom: 0;
+    }
+
+    main {
+      padding: 15px;
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    #search {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      color: #087f5b;
+    }
+
+    #products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 15px;
+    }
+
+    .product {
+      background: white;
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: 0 2px 7px #00000012;
+      overflow: hidden;
+    }
+
+    .product img {
+      width: 100%;
+      height: 160px;
+      object-fit: contain;
+      border-radius: 7px;
+      background: #f1f1f1;
+    }
+
+    .product h3 {
+      font-size: 16px;
+      margin: 10px 0;
+    }
+
+    .product p {
+      font-size: 14px;
+    }
+
+    .price {
+      color: #087f5b;
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    button {
+      width: 100%;
+      padding: 11px;
+      margin-top: 7px;
+      border: none;
+      border-radius: 6px;
+      background: #087f5b;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .buy {
+      background: #e67e22;
+    }
+
+    .whatsapp {
+      background: #25a35a;
+    }
+
+    #cart {
+      background: white;
+      padding: 15px;
+      margin-top: 25px;
+      border-radius: 10px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #ddd;
+      padding: 10px 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #087f5b;
+      color: white;
+      margin-top: 30px;
+    }
   </style>
 </head>
+
 <body>
-  <div class="loading">Inafungua CHI-SHOPPING ONLINE…</div>
-  <iframe title="CHI-SHOPPING ONLINE" src="https://script.google.com/macros/s/AKfycbxGXti_oMkpoPtDuwUUcxdELkI2JYeY4m9pVtkVxa2u-bDYL956imEwINT-0E0gp8-v/exec" allow="payment *; clipboard-read; clipboard-write"></iframe>
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/service-worker.js").catch(err => console.log("SW:", err));
-      });
-    }
-  </script>
+
+<header>
+  <h1>CHI-SHOPPING ONLINE</h1>
+  <p>Karibu kwenye duka letu la mtandaoni</p>
+</header>
+
+<main>
+
+  <input
+    type="search"
+    id="search"
+    placeholder="Tafuta bidhaa hapa..."
+    oninput="searchProducts()"
+  >
+
+  <h2>Bidhaa Zetu</h2>
+
+  <div id="products">
+    Inapakia bidhaa...
+  </div>
+
+  <section id="cart">
+    <h2>Kikapu Changu (<span id="cartCount">0</span>)</h2>
+
+    <div id="cartItems">
+      Hakuna bidhaa kwenye kikapu.
+    </div>
+
+    <h3>Jumla: Tsh <span id="total">0</span></h3>
+
+    <button onclick="checkout()">
+      Endelea Kulipa
+    </button>
+  </section>
+
+</main>
+
+<footer>
+  CHI-SHOPPING ONLINE
+</footer>
+
+<script>
+
+const API_URL = "WEKA_APPS_SCRIPT_WEB_APP_URL_HAPA";
+
+let allProducts = [];
+let cart = [];
+
+function loadProducts() {
+  fetch(API_URL)
+    .then(response => {
+      if (!response.ok) {
+        throw new Error("Imeshindwa kupata bidhaa");
+      }
+      return response.json();
+    })
+    .then(data => {
+      allProducts = Array.isArray(data)
+        ? data
+        : (data.products || []);
+
+      displayProducts(allProducts);
+    })
+    .catch(error => {
+      document.getElementById("products").textContent =
+        "Imeshindwa kupakia bidhaa. Tafadhali jaribu tena.";
+      console.error(error);
+    });
+}
+
+function displayProducts(products) {
+  const container = document.getElementById("products");
+  container.innerHTML = "";
+
+  if (!products || products.length === 0) {
+    container.textContent = "Hakuna bidhaa zilizopatikana.";
+    return;
+  }
+
+  products.forEach((product, index) => {
+    const name = product.Name || product.name || "Bidhaa";
+    const price = Number(product.price || product.Price || 0);
+    const image = product["image url"] ||
+                  product.image_url ||
+                  product.image ||
+                  "";
+
+    const description = product.information ||
+                        product.description || "";
+
+    const card = document.createElement("div");
+    card.className = "product";
+
+    const img = document.createElement("img");
+    img.alt = name;
+    img.src = image || "";
+    img.onerror = function() {
+      this.style.display = "none";
+    };
+
+    const title = document.createElement("h3");
+    title.textContent = name;
+
+    const info = document.createElement("p");
+    info.textContent = description;
+
+    const amount = document.createElement("p");
+    amount.className = "price";
+    amount.textContent = "Tsh " + price.toLocaleString("en-US");
+
+    const addButton = document.createElement("button");
+    addButton.textContent = "Ongeza Kikapuni";
+    addButton.onclick = () => addToCart(index);
+
+    const buyButton = document.createElement("button");
+    buyButton.className = "buy";
+    buyButton.textContent = "Nunua Sasa";
+    buyButton.onclick = () => addToCart(index);
+
+    const whatsappButton = document.createElement("button");
+    whatsappButton.className = "whatsapp";
+    whatsappButton.textContent = "Chat WhatsApp";
+    whatsappButton.onclick = () => {
+      const message = encodeURIComponent(
+        "Habari, nahitaji bidhaa: " + name
+      );
+      window.open("https://wa.me/?text=" + message, "_blank");
+    };
+
+    card.append(
+      img,
+      title,
+      info,
+      amount,
+      addButton,
+      buyButton,
+      whatsappButton
+    );
+
+    container.appendChild(card);
+  });
+}
+
+function searchProducts() {
+  const query = document.getElementById("search")
+    .value.toLowerCase();
+
+  const filtered = allProducts.filter(product => {
+    return JSON.stringify(product).toLowerCase().includes(query);
+  });
+
+  displayProducts(filtered);
+}
+
+function addToCart(index) {
+  const product = allProducts[index];
+
+  if (!product) return;
+
+  cart.push(product);
+  updateCart();
+}
+
+function updateCart() {
+  const container = document.getElementById("cartItems");
+  container.innerHTML = "";
+
+  let total = 0;
+
+  cart.forEach((product, index) => {
+    const name = product.Name || product.name || "Bidhaa";
+    const price = Number(product.price || product.Price || 0);
+
+    total += price;
+
+    const item = document.createElement("div");
+    item.className = "cart-item";
+
+    const description = document.createElement("span");
+    description.textContent = name + " - Tsh " +
+      price.toLocaleString("en-US");
+
+    const remove = document.createElement("button");
+    remove.textContent = "Ondoa";
+    remove.style.width = "65px";
+    remove.style.margin = "0";
+    remove.style.background = "#c0392b";
+    remove.onclick = () => {
+      cart.splice(index, 1);
+      updateCart();
+    };
+
+    item.append(description, remove);
+    container.appendChild(item);
+  });
+
+  if (cart.length === 0) {
+    container.textContent = "Hakuna bidhaa kwenye kikapu.";
+  }
+
+  document.getElementById("cartCount").textContent = cart.length;
+  document.getElementById("total").textContent =
+    total.toLocaleString("en-US");
+}
+
+function checkout() {
+  if (cart.length === 0) {
+    alert("Tafadhali ongeza bidhaa kwenye kikapu.");
+    return;
+  }
+
+  alert("Tafadhali wasiliana nasi ili kukamilisha malipo.");
+}
+
+loadProducts();
+
+</script>
+
 </body>
-</html>
+    </html>
+    
