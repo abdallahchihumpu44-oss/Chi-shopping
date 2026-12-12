@@ -1,5 +1,5 @@
 const CACHE_NAME = "chi-shopping-shell-v1";
-const SHELL = ["/", "/index.html", "/manifest.json", "/icons/icon-192.png", "/icons/icon-512.png"];
+const SHELL = ["/Chi-shopping/", "/Chi-shopping/index.html", "/Chi-shopping/manifest.json", "/Chi-shopping/icon-192.png", "/Chi-shopping/icon-512.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)));
   self.skipWaiting();

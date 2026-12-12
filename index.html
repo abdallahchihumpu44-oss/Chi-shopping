@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#087b35">
 <meta name="description" content="CHI-SHOPPING ONLINE - Nunua bidhaa kwa urahisi Tanzania.">
-<link rel="manifest" href="/manifest.json">
+<link rel="manifest" href="/Chi-shopping/manifest.json">
 <title>CHI-SHOPPING ONLINE</title>
 
 <style>
@@ -527,6 +527,14 @@ function closeCart(){
 /* KUANZA MFUMO */
 
 loadProducts();
+
+if ("serviceWorker" in navigator) {
+ navigator.serviceWorker.register("/Chi-shopping/service-worker.js", {
+  scope: "/Chi-shopping/"
+ }).catch(error => {
+  console.error("Service worker registration failed.", error);
+ });
+}
 
 </script>
 
