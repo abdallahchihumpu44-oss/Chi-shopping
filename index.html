@@ -165,11 +165,6 @@ header{
  color:#087b35;
 }
 
-.whatsapp{
- background:#e7f8ed;
- color:#087b35;
-}
-
 .status{
  text-align:center;
  padding:25px 12px;
@@ -187,6 +182,22 @@ footer{
 
 footer strong{
  font-size:17px;
+}
+
+.contact-section{
+ text-align:center;
+ padding:18px 12px 28px;
+}
+
+.whatsapp-contact{
+ display:inline-block;
+ max-width:100%;
+ padding:12px 18px;
+ border-radius:8px;
+ background:#25d366;
+ color:white;
+ font-weight:bold;
+ text-decoration:none;
 }
 
 .modal{
@@ -302,6 +313,12 @@ footer strong{
  </div>
 </div>
 
+<div class="contact-section">
+ <a class="whatsapp-contact" href="https://wa.me/255718718153" target="_blank" rel="noopener noreferrer">
+  Wasiliana Nasi WhatsApp
+ </a>
+</div>
+
 <script>
 
 /* WEKA URL YAKO YA GOOGLE APPS SCRIPT HAPA */
@@ -395,7 +412,6 @@ function displayProducts(products){
 
   const imageURL = validURL(product.image ?? product.Image);
   const paymentURL = validURL(product.payment);
-  const messageURL = validURL(product.message);
 
   const img = document.createElement("img");
   img.alt = product.name || "Bidhaa";
@@ -441,15 +457,7 @@ function displayProducts(products){
    addToCart(product);
   };
 
-  const whatsapp = document.createElement("button");
-  whatsapp.className = "whatsapp";
-  whatsapp.textContent = "Wasiliana nasi";
-  whatsapp.disabled = !messageURL;
-  whatsapp.onclick = function(){
-   if(messageURL) window.open(messageURL,"_blank");
-  };
-
-  info.append(name,price,buy,add,whatsapp);
+  info.append(name,price,buy,add);
   card.append(img,imageFallback,info);
   container.appendChild(card);
 
