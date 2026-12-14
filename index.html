@@ -352,6 +352,20 @@ function validURL(value){
  }
 }
 
+function productImageURL(value){
+ const imageURL = validURL(value);
+ if(!imageURL) return "";
+
+ const url = new URL(imageURL);
+ if(url.hostname !== "drive.google.com") return imageURL;
+
+ const fileId = url.searchParams.get("id")
+  || url.pathname.match(/\/file\/d\/([^/]+)/)?.[1];
+ return fileId
+  ? "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(fileId)
+  : imageURL;
+}
+
 /* KUSOMA BIDHAA KUTOKA GOOGLE SHEETS */
 
 async function loadProducts(){
@@ -410,7 +424,7 @@ function displayProducts(products){
   const card = document.createElement("div");
   card.className = "product";
 
-  const imageURL = validURL(product.image ?? product.Image);
+  const imageURL = productImageURL(product.image ?? product.Image);
   const paymentURL = validURL(product.payment);
 
   const img = document.createElement("img");
