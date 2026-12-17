@@ -36,6 +36,33 @@ header{
 
 .brand span{color:#ffe36e}
 
+.header-controls{
+ display:flex;
+ align-items:center;
+ gap:8px;
+}
+
+.language-select{
+ background:white;
+ color:#087b35;
+ border:0;
+ border-radius:8px;
+ padding:10px 8px;
+ font-size:14px;
+}
+
+.visually-hidden{
+ position:absolute;
+ width:1px;
+ height:1px;
+ padding:0;
+ margin:-1px;
+ overflow:hidden;
+ clip:rect(0,0,0,0);
+ white-space:nowrap;
+ border:0;
+}
+
 .cart-btn{
  background:white;
  color:#087b35;
@@ -131,6 +158,14 @@ header{
  margin:0 0 8px;
  font-size:11px;
  line-height:1.25;
+ overflow-wrap:anywhere;
+}
+
+.product-description{
+ margin:0;
+ color:#555;
+ font-size:10px;
+ line-height:1.4;
  overflow-wrap:anywhere;
 }
 
@@ -299,6 +334,7 @@ footer strong{
  .image-fallback{height:190px;font-size:14px}
  .product-info{padding:10px}
  .product h3{font-size:15px}
+ .product-description{font-size:13px}
  .price{font-size:16px}
  .product button{padding:10px 5px;font-size:13px}
 }
@@ -307,6 +343,13 @@ footer strong{
  .product img{height:230px}
  .image-fallback{height:230px}
 }
+
+@media(max-width:480px){
+ header{flex-wrap:wrap;gap:12px}
+ .brand{flex:1 0 100%}
+ .header-controls{width:100%;justify-content:flex-end}
+ .language-select{flex:1;max-width:220px}
+}
 </style>
 </head>
 
@@ -314,14 +357,22 @@ footer strong{
 
 <header>
  <div class="brand">CHI-<span>SHOPPING</span> ONLINE</div>
- <button class="cart-btn" onclick="openCart()">
-  Kikapu (<span id="cartCount">0</span>)
- </button>
+ <div class="header-controls">
+  <label for="languageSelect" class="visually-hidden" data-i18n="language">Lugha</label>
+  <select id="languageSelect" class="language-select" aria-label="Lugha" data-i18n-aria-label="language" onchange="changeLanguage(this.value)">
+   <option value="sw">Kiswahili</option>
+   <option value="en">English</option>
+   <option value="zh">中文 (简体)</option>
+  </select>
+  <button class="cart-btn" onclick="openCart()">
+   <span data-i18n="cart">Kikapu</span> (<span id="cartCount">0</span>)
+  </button>
+ </div>
 </header>
 
 <section class="hero">
- <h1>Karibu CHI-SHOPPING ONLINE</h1>
- <p>Nunua bidhaa bora kwa urahisi popote ulipo Tanzania.</p>
+ <h1 data-i18n="welcome">Karibu CHI-SHOPPING ONLINE</h1>
+ <p data-i18n="tagline">Nunua bidhaa bora kwa urahisi popote ulipo Tanzania.</p>
 </section>
 
 <div class="search-area">
@@ -329,46 +380,47 @@ footer strong{
   type="search"
   id="search"
   placeholder="Tafuta bidhaa hapa..."
+  data-i18n-placeholder="searchPlaceholder"
   oninput="searchProducts()">
 </div>
 
-<h2 class="section-title">Bidhaa Zetu</h2>
+<h2 class="section-title" data-i18n="ourProducts">Bidhaa Zetu</h2>
 
 <div id="products">
- <div class="status">Inapakia bidhaa...</div>
+ <div class="status" data-i18n="loading">Inapakia bidhaa...</div>
 </div>
 
 <footer>
  <strong>CHI-SHOPPING ONLINE</strong>
- <p>Duka lako la mtandaoni Tanzania.</p>
+ <p data-i18n="footerDescription">Duka lako la mtandaoni Tanzania.</p>
  <p>© 2026 CHI-SHOPPING ONLINE</p>
 </footer>
 
 <div class="modal" id="cartModal">
  <div class="modal-content">
   <div class="modal-header">
-   <h2>Kikapu Changu</h2>
-   <button class="close" onclick="closeCart()">×</button>
+   <h2 data-i18n="myCart">Kikapu Changu</h2>
+   <button class="close" aria-label="Funga" data-i18n-aria-label="close" onclick="closeCart()">×</button>
   </div>
 
   <div id="cartItems"></div>
   <h3 id="cartTotal">Jumla: Tsh 0</h3>
   <p style="font-size:13px;color:#666">
-   Unaweza kulipia kila bidhaa kupitia kiungo chake cha ClickPesa.
+   <span data-i18n="paymentInfo">Unaweza kulipia kila bidhaa kupitia kiungo chake cha ClickPesa.</span>
   </p>
  </div>
 </div>
 
-<div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Picha ya bidhaa" aria-hidden="true">
- <button class="image-viewer-close" type="button" aria-label="Funga picha" onclick="closeImageViewer()">×</button>
- <button class="image-viewer-zoom image-viewer-zoom-in" type="button" aria-label="Kuza picha" onclick="zoomImageViewer(1.5)">+</button>
- <button class="image-viewer-zoom image-viewer-zoom-out" type="button" aria-label="Punguza picha" onclick="zoomImageViewer(1/1.5)">−</button>
+<div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Picha ya bidhaa" data-i18n-aria-label="productImage" aria-hidden="true">
+ <button class="image-viewer-close" type="button" aria-label="Funga picha" data-i18n-aria-label="closeImage" onclick="closeImageViewer()">×</button>
+ <button class="image-viewer-zoom image-viewer-zoom-in" type="button" aria-label="Kuza picha" data-i18n-aria-label="zoomIn" onclick="zoomImageViewer(1.5)">+</button>
+ <button class="image-viewer-zoom image-viewer-zoom-out" type="button" aria-label="Punguza picha" data-i18n-aria-label="zoomOut" onclick="zoomImageViewer(1/1.5)">−</button>
  <img class="image-viewer-image" id="imageViewerImage" alt="">
 </div>
 
 <div class="contact-section">
  <a class="whatsapp-contact" href="https://wa.me/255718718153" target="_blank" rel="noopener noreferrer">
-  Wasiliana Nasi WhatsApp
+  <span data-i18n="contactUs">Wasiliana Nasi WhatsApp</span>
  </a>
 </div>
 
@@ -379,6 +431,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxPUSZ-m6-5Gtw51K0G0gk0
 
 let allProducts = [];
 let cart = [];
+let productsLoaded = false;
 const imageViewer = document.getElementById("imageViewer");
 const imageViewerImage = document.getElementById("imageViewerImage");
 const viewerPointers = new Map();
@@ -387,6 +440,177 @@ let viewerX = 0;
 let viewerY = 0;
 let gestureStart = null;
 let lastTap = null;
+const translations = {
+ sw: {
+  language: "Lugha",
+  cart: "Kikapu",
+  welcome: "Karibu CHI-SHOPPING ONLINE",
+  tagline: "Nunua bidhaa bora kwa urahisi popote ulipo Tanzania.",
+  searchPlaceholder: "Tafuta bidhaa hapa...",
+  ourProducts: "Bidhaa Zetu",
+  loading: "Inapakia bidhaa...",
+  footerDescription: "Duka lako la mtandaoni Tanzania.",
+  myCart: "Kikapu Changu",
+  close: "Funga",
+  paymentInfo: "Unaweza kulipia kila bidhaa kupitia kiungo chake cha ClickPesa.",
+  productImage: "Picha ya bidhaa",
+  closeImage: "Funga picha",
+  zoomIn: "Kuza picha",
+  zoomOut: "Punguza picha",
+  contactUs: "Wasiliana Nasi WhatsApp",
+  configureApi: "Weka URL ya Google Apps Script ili kuonyesha bidhaa.",
+  loadError: "Imeshindikana kupakia bidhaa. Tafadhali jaribu tena.",
+  noProducts: "Hakuna bidhaa zilizopatikana.",
+  noImage: "Picha haipatikani",
+  product: "Bidhaa",
+  buyNow: "Nunua Sasa",
+  addToCart: "Ongeza Kikapuni",
+  addedToCart: "Bidhaa imeongezwa kwenye kikapu.",
+  total: "Jumla",
+  emptyCart: "Kikapu chako hakina bidhaa.",
+  payItem: "Lipa bidhaa hii",
+  remove: "Ondoa"
+ },
+ en: {
+  language: "Language",
+  cart: "Cart",
+  welcome: "Welcome to CHI-SHOPPING ONLINE",
+  tagline: "Shop quality products with ease anywhere in Tanzania.",
+  searchPlaceholder: "Search products...",
+  ourProducts: "Our Products",
+  loading: "Loading products...",
+  footerDescription: "Your online shop in Tanzania.",
+  myCart: "My Cart",
+  close: "Close",
+  paymentInfo: "You can pay for each product using its ClickPesa link.",
+  productImage: "Product image",
+  closeImage: "Close image",
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
+  contactUs: "Contact us on WhatsApp",
+  configureApi: "Set the Google Apps Script URL to display products.",
+  loadError: "Could not load products. Please try again.",
+  noProducts: "No products found.",
+  noImage: "Image unavailable",
+  product: "Product",
+  buyNow: "Buy Now",
+  addToCart: "Add to Cart",
+  addedToCart: "Product added to cart.",
+  total: "Total",
+  emptyCart: "Your cart is empty.",
+  payItem: "Pay for this product",
+  remove: "Remove"
+ },
+ zh: {
+  language: "语言",
+  cart: "购物车",
+  welcome: "欢迎来到 CHI-SHOPPING ONLINE",
+  tagline: "在坦桑尼亚，无论身在何处，都能轻松购买优质商品。",
+  searchPlaceholder: "搜索商品...",
+  ourProducts: "我们的商品",
+  loading: "正在加载商品...",
+  footerDescription: "您在坦桑尼亚的网上商店。",
+  myCart: "我的购物车",
+  close: "关闭",
+  paymentInfo: "您可以通过每件商品的 ClickPesa 链接付款。",
+  productImage: "商品图片",
+  closeImage: "关闭图片",
+  zoomIn: "放大图片",
+  zoomOut: "缩小图片",
+  contactUs: "通过 WhatsApp 联系我们",
+  configureApi: "请设置 Google Apps Script 网址以显示商品。",
+  loadError: "无法加载商品，请重试。",
+  noProducts: "未找到商品。",
+  noImage: "图片不可用",
+  product: "商品",
+  buyNow: "立即购买",
+  addToCart: "加入购物车",
+  addedToCart: "商品已加入购物车。",
+  total: "总计",
+  emptyCart: "购物车为空。",
+  payItem: "支付此商品",
+  remove: "移除"
+ }
+};
+
+let currentLanguage = "sw";
+
+function translate(key){
+ return translations[currentLanguage][key] || translations.sw[key] || key;
+}
+
+function applyTranslations(){
+ document.documentElement.lang = currentLanguage === "zh" ? "zh-CN" : currentLanguage;
+ document.querySelectorAll("[data-i18n]").forEach(element=>{
+  element.textContent = translate(element.dataset.i18n);
+ });
+ document.querySelectorAll("[data-i18n-placeholder]").forEach(element=>{
+  element.placeholder = translate(element.dataset.i18nPlaceholder);
+ });
+ document.querySelectorAll("[data-i18n-aria-label]").forEach(element=>{
+  element.setAttribute("aria-label",translate(element.dataset.i18nAriaLabel));
+ });
+ document.getElementById("languageSelect").value = currentLanguage;
+}
+
+function changeLanguage(language){
+ if(!Object.prototype.hasOwnProperty.call(translations,language)) return;
+ currentLanguage = language;
+ try{
+  localStorage.setItem("chi-shopping-language",language);
+ }catch(error){
+  console.error("Could not save the selected language.",error);
+ }
+ applyTranslations();
+ if(productsLoaded) searchProducts();
+ updateCart();
+}
+
+function loadSavedLanguage(){
+ try{
+  const savedLanguage = localStorage.getItem("chi-shopping-language");
+  if(Object.prototype.hasOwnProperty.call(translations,savedLanguage)){
+   currentLanguage = savedLanguage;
+  }
+ }catch(error){
+  console.error("Could not read the saved language.",error);
+ }
+ applyTranslations();
+}
+
+function normalizedKey(value){
+ return String(value).toLowerCase().replace(/[^a-z0-9]/g,"");
+}
+
+function localizedProductText(product,field){
+ const suffixes = {
+  sw:["sw","kiswahili","swahili"],
+  en:["en","english"],
+  zh:["zh","zhcn","zhhans","chinese","simplifiedchinese","hans"]
+ }[currentLanguage];
+ const wantedKeys = new Set();
+ suffixes.forEach(suffix=>{
+  wantedKeys.add(normalizedKey(field + suffix));
+  wantedKeys.add(normalizedKey(suffix + field));
+ });
+
+ const baseValue = product[field] ?? product[field[0].toUpperCase()+field.slice(1)];
+ if(baseValue && typeof baseValue === "object"){
+  const translationsByLanguage = Object.fromEntries(
+   Object.entries(baseValue).map(([key,value])=>[normalizedKey(key),value])
+  );
+  for(const suffix of suffixes){
+   if(translationsByLanguage[suffix]) return String(translationsByLanguage[suffix]);
+  }
+ }
+
+ for(const [key,value] of Object.entries(product)){
+  if(wantedKeys.has(normalizedKey(key)) && value != null && String(value).trim()){
+   return String(value);
+  }
+ }
+ return typeof baseValue === "string" && baseValue.trim() ? baseValue : "";
+}
 
 const money = amount =>
  "Tsh " + Number(amount || 0).toLocaleString("en-US");
@@ -586,8 +810,7 @@ async function loadProducts(){
  const container = document.getElementById("products");
 
  if(API_URL.includes("WEKA_HAPA")){
-  container.innerHTML =
-   '<div class="status">Weka URL ya Google Apps Script ili kuonyesha bidhaa.</div>';
+  container.innerHTML = `<div class="status" data-i18n="configureApi">${escapeHTML(translate("configureApi"))}</div>`;
   return;
  }
 
@@ -606,6 +829,7 @@ async function loadProducts(){
   }
 
   allProducts = data.products;
+  productsLoaded = true;
 
   displayProducts(allProducts);
 
@@ -613,8 +837,7 @@ async function loadProducts(){
 
   console.error(error);
 
-  container.innerHTML =
-   '<div class="status">Imeshindikana kupakia bidhaa. Tafadhali jaribu tena.</div>';
+  container.innerHTML = `<div class="status" data-i18n="loadError">${escapeHTML(translate("loadError"))}</div>`;
  }
 }
 
@@ -627,8 +850,7 @@ function displayProducts(products){
  container.innerHTML = "";
 
  if(!products || products.length === 0){
-  container.innerHTML =
-   '<div class="status">Hakuna bidhaa zilizopatikana.</div>';
+  container.innerHTML = `<div class="status" data-i18n="noProducts">${escapeHTML(translate("noProducts"))}</div>`;
   return;
  }
 
@@ -639,16 +861,19 @@ function displayProducts(products){
 
   const imageURL = productImageURL(product.image ?? product.Image);
   const paymentURL = validURL(product.payment);
+  const productName = localizedProductText(product,"name") || translate("product");
+  const productDescription = localizedProductText(product,"description")
+   || localizedProductText(product,"details");
 
   const img = document.createElement("img");
-  img.alt = product.name || "Bidhaa";
+  img.alt = productName;
   img.addEventListener("click",()=>{
    if(imageURL) openImageViewer(imageURL,img.alt);
   });
 
   const imageFallback = document.createElement("div");
   imageFallback.className = "image-fallback";
-  imageFallback.textContent = "Picha haipatikani";
+  imageFallback.textContent = translate("noImage");
   imageFallback.hidden = Boolean(imageURL);
 
   img.onerror = function(){
@@ -666,7 +891,12 @@ function displayProducts(products){
   info.className = "product-info";
 
   const name = document.createElement("h3");
-  name.textContent = product.name || "Bidhaa";
+  name.textContent = productName;
+
+  const description = document.createElement("p");
+  description.className = "product-description";
+  description.textContent = productDescription;
+  description.hidden = !productDescription;
 
   const price = document.createElement("div");
   price.className = "price";
@@ -674,7 +904,7 @@ function displayProducts(products){
 
   const buy = document.createElement("button");
   buy.className = "buy";
-  buy.textContent = "Nunua Sasa";
+  buy.textContent = translate("buyNow");
   buy.disabled = !paymentURL;
   buy.onclick = function(){
    if(paymentURL) window.open(paymentURL,"_blank");
@@ -682,12 +912,12 @@ function displayProducts(products){
 
   const add = document.createElement("button");
   add.className = "add";
-  add.textContent = "Ongeza Kikapuni";
+  add.textContent = translate("addToCart");
   add.onclick = function(){
    addToCart(product);
   };
 
-  info.append(name,price,buy,add);
+  info.append(name,description,price,buy,add);
   card.append(img,imageFallback,info);
   container.appendChild(card);
 
@@ -701,9 +931,12 @@ function searchProducts(){
  const query = document.getElementById("search")
   .value.toLowerCase().trim();
 
- const filtered = allProducts.filter(product=>
-  String(product.name || "").toLowerCase().includes(query)
- );
+ const filtered = allProducts.filter(product=>{
+  const name = localizedProductText(product,"name");
+  const description = localizedProductText(product,"description")
+   || localizedProductText(product,"details");
+  return `${name} ${description}`.toLowerCase().includes(query);
+ });
 
  displayProducts(filtered);
 }
@@ -724,7 +957,7 @@ function addToCart(product){
 
  updateCart();
 
- alert("Bidhaa imeongezwa kwenye kikapu.");
+ alert(translate("addedToCart"));
 }
 
 function updateCart(){
@@ -740,14 +973,14 @@ function updateCart(){
  );
 
  document.getElementById("cartTotal").textContent =
-  "Jumla: " + money(total);
+  translate("total") + ": " + money(total);
 
  const container = document.getElementById("cartItems");
 
  container.innerHTML = "";
 
  if(cart.length === 0){
-  container.textContent = "Kikapu chako hakina bidhaa.";
+  container.textContent = translate("emptyCart");
   return;
  }
 
@@ -757,7 +990,7 @@ function updateCart(){
   div.className = "cart-item";
 
   const title = document.createElement("strong");
-  title.textContent = item.name;
+  title.textContent = localizedProductText(item,"name") || translate("product");
 
   const details = document.createElement("p");
   details.textContent =
@@ -765,7 +998,7 @@ function updateCart(){
 
   const pay = document.createElement("button");
   pay.className = "buy";
-  pay.textContent = "Lipa bidhaa hii";
+  pay.textContent = translate("payItem");
 
   const paymentURL = validURL(item.payment);
   pay.disabled = !paymentURL;
@@ -775,7 +1008,7 @@ function updateCart(){
 
   const remove = document.createElement("button");
   remove.className = "remove";
-  remove.textContent = "Ondoa";
+  remove.textContent = translate("remove");
   remove.onclick = function(){
    cart = cart.filter(p=>
     String(p.id)!==String(item.id)
@@ -800,6 +1033,7 @@ function closeCart(){
 
 /* KUANZA MFUMO */
 
+loadSavedLanguage();
 loadProducts();
 
 if ("serviceWorker" in navigator) {
