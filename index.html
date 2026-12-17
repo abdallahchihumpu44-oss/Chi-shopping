@@ -2,7 +2,7 @@
 <html lang="sw">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <meta name="theme-color" content="#087b35">
 <meta name="description" content="CHI-SHOPPING ONLINE - Nunua bidhaa kwa urahisi Tanzania.">
 <link rel="manifest" href="/Chi-shopping/manifest.json">
@@ -244,6 +244,52 @@ footer strong{
  cursor:pointer;
 }
 
+.product img{cursor:zoom-in}
+
+.image-viewer{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:20;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ background:#000e;
+ touch-action:none;
+}
+
+.image-viewer.is-open{display:flex}
+
+.image-viewer-image{
+ display:block;
+ max-width:100vw;
+ max-height:100vh;
+ object-fit:contain;
+ transform:translate3d(0,0,0) scale(1);
+ touch-action:none;
+ user-select:none;
+ -webkit-user-drag:none;
+}
+
+.image-viewer-close,
+.image-viewer-zoom{
+ position:absolute;
+ z-index:1;
+ width:44px;
+ height:44px;
+ border:0;
+ border-radius:50%;
+ background:#fff;
+ color:#222;
+ font-size:26px;
+ cursor:pointer;
+}
+
+.image-viewer-close{top:16px;right:16px}
+.image-viewer-zoom{right:16px;font-size:23px}
+.image-viewer-zoom-in{bottom:76px}
+.image-viewer-zoom-out{bottom:20px}
+
 @media(min-width:650px){
  #products{
   gap:16px;
@@ -313,6 +359,13 @@ footer strong{
  </div>
 </div>
 
+<div class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Picha ya bidhaa" aria-hidden="true">
+ <button class="image-viewer-close" type="button" aria-label="Funga picha" onclick="closeImageViewer()">×</button>
+ <button class="image-viewer-zoom image-viewer-zoom-in" type="button" aria-label="Kuza picha" onclick="zoomImageViewer(1.5)">+</button>
+ <button class="image-viewer-zoom image-viewer-zoom-out" type="button" aria-label="Punguza picha" onclick="zoomImageViewer(1/1.5)">−</button>
+ <img class="image-viewer-image" id="imageViewerImage" alt="">
+</div>
+
 <div class="contact-section">
  <a class="whatsapp-contact" href="https://wa.me/255718718153" target="_blank" rel="noopener noreferrer">
   Wasiliana Nasi WhatsApp
@@ -326,6 +379,14 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxPUSZ-m6-5Gtw51K0G0gk0
 
 let allProducts = [];
 let cart = [];
+const imageViewer = document.getElementById("imageViewer");
+const imageViewerImage = document.getElementById("imageViewerImage");
+const viewerPointers = new Map();
+let viewerScale = 1;
+let viewerX = 0;
+let viewerY = 0;
+let gestureStart = null;
+let lastTap = null;
 
 const money = amount =>
  "Tsh " + Number(amount || 0).toLocaleString("en-US");
@@ -365,6 +426,158 @@ function productImageURL(value){
   ? "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(fileId)
   : imageURL;
 }
+
+function updateViewerTransform(){
+ imageViewerImage.style.transform =
+  `translate3d(${viewerX}px,${viewerY}px,0) scale(${viewerScale})`;
+}
+
+function openImageViewer(imageURL, alt){
+ imageViewerImage.src = imageURL;
+ imageViewerImage.alt = alt;
+ viewerScale = 1;
+ viewerX = 0;
+ viewerY = 0;
+ lastTap = null;
+ updateViewerTransform();
+ imageViewer.classList.add("is-open");
+ imageViewer.setAttribute("aria-hidden","false");
+ document.body.style.overflow = "hidden";
+}
+
+function closeImageViewer(){
+ imageViewer.classList.remove("is-open");
+ imageViewer.setAttribute("aria-hidden","true");
+ imageViewerImage.removeAttribute("src");
+ document.body.style.overflow = "";
+ viewerPointers.clear();
+ gestureStart = null;
+ lastTap = null;
+}
+
+function zoomImageViewer(factor, clientX, clientY){
+ const nextScale = Math.min(5,Math.max(1,viewerScale*factor));
+ const rect = imageViewer.getBoundingClientRect();
+ const x = clientX ?? rect.left + rect.width/2;
+ const y = clientY ?? rect.top + rect.height/2;
+ const ratio = nextScale/viewerScale;
+ viewerX = x-rect.left-rect.width/2-
+  (x-rect.left-rect.width/2-viewerX)*ratio;
+ viewerY = y-rect.top-rect.height/2-
+  (y-rect.top-rect.height/2-viewerY)*ratio;
+ viewerScale = nextScale;
+ if(viewerScale === 1){
+  viewerX = 0;
+  viewerY = 0;
+ }
+ updateViewerTransform();
+}
+
+function pointerDistance(a,b){
+ return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+imageViewerImage.addEventListener("pointerdown",event=>{
+ imageViewerImage.setPointerCapture(event.pointerId);
+ viewerPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+ const points = [...viewerPointers.values()];
+ if(points.length >= 2){
+  gestureStart = {
+   type:"pinch",
+   distance:pointerDistance(points[0],points[1]),
+   scale:viewerScale,
+   x:(points[0].x+points[1].x)/2,
+   y:(points[0].y+points[1].y)/2,
+   translateX:viewerX,
+   translateY:viewerY
+  };
+ }else{
+  gestureStart = {
+   type:"pan",
+   x:event.clientX,
+   y:event.clientY,
+   translateX:viewerX,
+   translateY:viewerY,
+   moved:false
+  };
+ }
+});
+
+imageViewerImage.addEventListener("pointermove",event=>{
+ if(!viewerPointers.has(event.pointerId)) return;
+ viewerPointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+ const points = [...viewerPointers.values()];
+ if(points.length >= 2 && gestureStart?.type === "pinch"){
+  const midpoint = {
+   x:(points[0].x+points[1].x)/2,
+   y:(points[0].y+points[1].y)/2
+  };
+  const nextScale = Math.min(5,Math.max(1,
+   gestureStart.scale*pointerDistance(points[0],points[1])/Math.max(1,gestureStart.distance)
+  ));
+  const rect = imageViewer.getBoundingClientRect();
+  const ratio = nextScale/gestureStart.scale;
+  viewerX = midpoint.x-rect.left-rect.width/2-
+   (gestureStart.x-rect.left-rect.width/2-gestureStart.translateX)*ratio;
+  viewerY = midpoint.y-rect.top-rect.height/2-
+   (gestureStart.y-rect.top-rect.height/2-gestureStart.translateY)*ratio;
+  viewerScale = nextScale;
+ }else if(points.length === 1 && gestureStart?.type === "pan"){
+  const dx = event.clientX-gestureStart.x;
+  const dy = event.clientY-gestureStart.y;
+  gestureStart.moved = gestureStart.moved || Math.hypot(dx,dy)>8;
+  if(gestureStart.moved){
+   lastTap = null;
+   if(viewerScale > 1){
+    viewerX = gestureStart.translateX+dx;
+    viewerY = gestureStart.translateY+dy;
+   }
+  }
+ }
+ updateViewerTransform();
+});
+
+function finishViewerPointer(event){
+ const point = viewerPointers.get(event.pointerId);
+ if(event.type === "pointerup" && point && viewerPointers.size === 1 && gestureStart?.type === "pan" &&
+   !gestureStart.moved){
+  const now = Date.now();
+  if(lastTap && now-lastTap.time < 350 &&
+    Math.hypot(point.x-lastTap.x,point.y-lastTap.y) < 40){
+   zoomImageViewer(viewerScale > 1 ? 1/viewerScale : 2.5,point.x,point.y);
+   lastTap = null;
+  }else{
+   lastTap = {time:now,x:point.x,y:point.y};
+  }
+ }
+ viewerPointers.delete(event.pointerId);
+ const remaining = [...viewerPointers.values()];
+ if(remaining.length === 1){
+  gestureStart = {
+   type:"pan",
+   x:remaining[0].x,
+   y:remaining[0].y,
+   translateX:viewerX,
+   translateY:viewerY,
+   moved:true
+  };
+ }else if(remaining.length === 0){
+  gestureStart = null;
+ }
+}
+
+imageViewerImage.addEventListener("pointerup",finishViewerPointer);
+imageViewerImage.addEventListener("pointercancel",finishViewerPointer);
+
+imageViewer.addEventListener("click",event=>{
+ if(event.target === imageViewer) closeImageViewer();
+});
+
+document.addEventListener("keydown",event=>{
+ if(event.key === "Escape" && imageViewer.classList.contains("is-open")){
+  closeImageViewer();
+ }
+});
 
 /* KUSOMA BIDHAA KUTOKA GOOGLE SHEETS */
 
@@ -429,6 +642,9 @@ function displayProducts(products){
 
   const img = document.createElement("img");
   img.alt = product.name || "Bidhaa";
+  img.addEventListener("click",()=>{
+   if(imageURL) openImageViewer(imageURL,img.alt);
+  });
 
   const imageFallback = document.createElement("div");
   imageFallback.className = "image-fallback";
@@ -588,8 +804,9 @@ loadProducts();
 
 if ("serviceWorker" in navigator) {
  navigator.serviceWorker.register("/Chi-shopping/service-worker.js", {
-  scope: "/Chi-shopping/"
- }).catch(error => {
+  scope: "/Chi-shopping/",
+  updateViaCache: "none"
+ }).then(registration=>registration.update()).catch(error => {
   console.error("Service worker registration failed.", error);
  });
 }
