@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://abdallahchihumpu44-oss.github.io/Chi-shopping/sitemap.xml
