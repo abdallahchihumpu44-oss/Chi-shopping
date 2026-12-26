@@ -583,9 +583,7 @@ footer p {
     transition: none !important;
   }
 </style>
-</head>
-
-</head>
+</head
 
 <body>
 
@@ -1204,31 +1202,6 @@ function displayProducts(products){
  });
 }
 
- /* SEARCH */ 
-function searchProducts(){
-
- const query = document.getElementById("search")
-  .value.toLowerCase().trim();
-
- const filtered = allProducts.filter(product=>{
-
-  const name =
-   localizedProductText(product,"name") ||
-   getProductField(product,"name","Name");
-
-  const description =
-   localizedProductText(product,"description") ||
-   localizedProductText(product,"details") ||
-   getProductField(product,"description","Description");
-
-  return `${name} ${description}`
-   .toLowerCase()
-   .includes(query);
-
- });
-
- displayProducts(filtered);
-}
 /* SEARCH */
 
 function searchProducts(){
