@@ -974,16 +974,28 @@ function displayProducts(products){
 
 /* SEARCH */
 
+/* SEARCH */
+
 function searchProducts(){
 
  const query = document.getElementById("search")
   .value.toLowerCase().trim();
 
  const filtered = allProducts.filter(product=>{
-  const name = localizedProductText(product,"name");
-  const description = localizedProductText(product,"description")
-   || localizedProductText(product,"details");
-  return `${name} ${description}`.toLowerCase().includes(query);
+
+  const name =
+   localizedProductText(product,"name") ||
+   getProductField(product,"name","Name");
+
+  const description =
+   localizedProductText(product,"description") ||
+   localizedProductText(product,"details") ||
+   getProductField(product,"description","Description");
+
+  return `${name} ${description}`
+   .toLowerCase()
+   .includes(query);
+
  });
 
  displayProducts(filtered);
