@@ -1000,24 +1000,31 @@ function searchProducts(){
 
  displayProducts(filtered);
 }
+/* SEARCH */
 
-/* KIKAPU */
+function searchProducts(){
 
-function addToCart(product){
+ const query = document.getElementById("search")
+  .value.toLowerCase().trim();
 
- const existing = cart.find(item=>
-  String(item.id) === String(product.id)
- );
+ const filtered = allProducts.filter(product=>{
 
- if(existing){
-  existing.quantity++;
- }else{
-  cart.push({...product,quantity:1});
- }
+  const name =
+   localizedProductText(product,"name") ||
+   getProductField(product,"name","Name");
 
- updateCart();
+  const description =
+   localizedProductText(product,"description") ||
+   localizedProductText(product,"details") ||
+   getProductField(product,"description","Description");
 
- alert(translate("addedToCart"));
+  return `${name} ${description}`
+   .toLowerCase()
+   .includes(query);
+
+ });
+
+ displayProducts(filtered);
 }
 
 function updateCart(){
