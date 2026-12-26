@@ -850,6 +850,8 @@ async function loadProducts(){
 
 /* KUONYESHA BIDHAA */
 
+/* KUONYESHA BIDHAA */
+
 function displayProducts(products){
 
  const container = document.getElementById("products");
@@ -857,7 +859,10 @@ function displayProducts(products){
  container.innerHTML = "";
 
  if(!products || products.length === 0){
-  container.innerHTML = `<div class="status" data-i18n="noProducts">${escapeHTML(translate("noProducts"))}</div>`;
+  container.innerHTML =
+   `<div class="status" data-i18n="noProducts">
+    ${escapeHTML(translate("noProducts"))}
+   </div>`;
   return;
  }
 
@@ -866,28 +871,54 @@ function displayProducts(products){
   const card = document.createElement("div");
   card.className = "product";
 
-  const imageURL = productImageURL(product.image ?? product.Image);
-  const paymentURL = validURL(product.payment);
-  const productName = localizedProductText(product,"name") || translate("product");
-  const productDescription = localizedProductText(product,"description")
-   || localizedProductText(product,"details");
+  const imageURL = productImageURL(
+   getProductField(product,"image","Image")
+  );
+
+  const paymentURL = validURL(
+   getProductField(product,"payment","Payment")
+  );
+
+  const productName =
+   localizedProductText(product,"name") ||
+   getProductField(product,"name","Name") ||
+   translate("product");
+
+  const productDescription =
+   localizedProductText(product,"description") ||
+   localizedProductText(product,"details") ||
+   getProductField(product,"description","Description") ||
+   "";
+
+  const productPrice = getProductField(
+   product,"price","Price"
+  );
 
   const img = document.createElement("img");
+
   img.alt = productName;
+  img.loading = "lazy";
+
   img.addEventListener("click",()=>{
-   if(imageURL) openImageViewer(imageURL,img.alt);
+   if(imageURL){
+    openImageViewer(imageURL,img.alt);
+   }
   });
 
   const imageFallback = document.createElement("div");
+
   imageFallback.className = "image-fallback";
   imageFallback.textContent = translate("noImage");
   imageFallback.hidden = Boolean(imageURL);
 
   img.onerror = function(){
+
    this.onerror = null;
    this.style.display = "none";
    imageFallback.hidden = false;
+
   };
+
   if(imageURL){
    img.src = imageURL;
   }else{
@@ -907,25 +938,35 @@ function displayProducts(products){
 
   const price = document.createElement("div");
   price.className = "price";
-  price.textContent = money(product.price);
+  price.textContent = money(productPrice);
 
   const buy = document.createElement("button");
+
   buy.className = "buy";
   buy.textContent = translate("buyNow");
   buy.disabled = !paymentURL;
+
   buy.onclick = function(){
-   if(paymentURL) window.open(paymentURL,"_blank");
+
+   if(paymentURL){
+    window.open(paymentURL,"_blank","noopener,noreferrer");
+   }
+
   };
 
   const add = document.createElement("button");
+
   add.className = "add";
   add.textContent = translate("addToCart");
+
   add.onclick = function(){
    addToCart(product);
   };
 
   info.append(name,description,price,buy,add);
+
   card.append(img,imageFallback,info);
+
   container.appendChild(card);
 
  });
