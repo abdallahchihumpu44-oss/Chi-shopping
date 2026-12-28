@@ -7,7 +7,6 @@ import { getDatabase } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-
 
 const firebaseConfig = {
   apiKey: "AIzaSyAzw05OYsRyR-1Q0_PyKlpfTd-t5NpGDd0",
-  authDomain: "project-80a05917-4ac3-4782-82a.firebaseapp.com",
   databaseURL: "https://project-80a05917-4ac3-4782-82a-default-rtdb.firebaseio.com",
   projectId: "project-80a05917-4ac3-4782-82a",
   storageBucket: "project-80a05917-4ac3-4782-82a.firebasestorage.app",
