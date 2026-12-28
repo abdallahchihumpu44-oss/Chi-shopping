@@ -1,12 +1,12 @@
-
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-import { getStorage } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
-import { getDatabase } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+/ firebase-config.js
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getStorage } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAzw05OYsRyR-1Q0_PyKlpfTd-t5NpGDd0",
+  authDomain: "project-80a05917-4ac3-4782-82a.firebaseapp.com",
   databaseURL: "https://project-80a05917-4ac3-4782-82a-default-rtdb.firebaseio.com",
   projectId: "project-80a05917-4ac3-4782-82a",
   storageBucket: "project-80a05917-4ac3-4782-82a.firebasestorage.app",
@@ -15,13 +15,8 @@ const firebaseConfig = {
   measurementId: "G-PL182CJF1R"
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
-
-// Firebase services
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
-export const realtimeDB = getDatabase(app);
-
 export default app;
