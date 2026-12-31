@@ -1,1 +1,396 @@
-i
+
+<script type="module">
+import { db, storage } from "/Chi-shopping/firebase-config.js";
+
+import {
+  collection,
+  addDoc,
+  getDocs,
+  query,
+  where,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+import {
+  ref,
+  uploadBytes,
+  getDownloadURL
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+
+/* MARKETPLACE NAVIGATION */
+
+const tabs = document.querySelectorAll("[data-tab]");
+const panels = document.querySelectorAll(".panel");
+
+tabs.forEach(button => {
+  button.addEventListener("click", () => {
+    tabs.forEach(tab => {
+      tab.classList.toggle("active", tab === button);
+    });
+
+    panels.forEach(panel => {
+      panel.classList.toggle(
+        "active",
+        panel.id === button.dataset.tab
+      );
+    });
+  });
+});
+
+
+/* ELEMENTS */
+
+const productsEl = document.getElementById("products");
+const search = document.getElementById("search");
+const photoInput = document.getElementById("photo");
+const preview = document.getElementById("preview");
+const productForm = document.getElementById("productForm");
+
+let allProducts = [];
+let selectedFile = null;
+let previewUrl = null;
+
+
+/* IMAGE PREVIEW */
+
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files[0];
+
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+  }
+
+  selectedFile = null;
+
+  if (!file) {
+    preview.style.display = "none";
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    alert("Tafadhali chagua picha sahihi.");
+    photoInput.value = "";
+    preview.style.display = "none";
+    return;
+  }
+
+  selectedFile = file;
+  previewUrl = URL.createObjectURL(file);
+  preview.src = previewUrl;
+  preview.style.display = "block";
+});
+
+
+/* LOAD PRODUCTS FROM FIREBASE */
+
+async function loadProducts() {
+  productsEl.replaceChildren();
+
+  const loading = document.createElement("div");
+  loading.className = "empty";
+  loading.textContent = "Inapakia bidhaa...";
+  productsEl.appendChild(loading);
+
+  try {
+    const q = query(
+      collection(db, "products"),
+      where("status", "==", "Active")
+    );
+
+    const snapshot = await getDocs(q);
+
+    allProducts = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    renderProducts();
+
+  } catch (error) {
+    console.error("Marketplace loading error:", error);
+
+    productsEl.replaceChildren();
+
+    const message = document.createElement("div");
+    message.className = "empty";
+    message.textContent =
+      "Imeshindikana kupakia bidhaa. Tafadhali jaribu tena.";
+
+    productsEl.appendChild(message);
+  }
+}
+
+
+/* DISPLAY PRODUCTS */
+
+function renderProducts() {
+  const term = search.value.trim().toLowerCase();
+
+  const filtered = allProducts.filter(product => {
+    const text = [
+      product.name || "",
+      product.storeName || "",
+      product.description || ""
+    ].join(" ").toLowerCase();
+
+    return text.includes(term);
+  });
+
+  productsEl.replaceChildren();
+
+  const count = document.getElementById("productCount");
+
+  if (count) {
+    count.textContent =
+      filtered.length + " bidhaa zimepatikana";
+  }
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = term
+      ? "Hakuna bidhaa inayolingana na utafutaji wako."
+      : "Hakuna bidhaa zilizopo kwa sasa.";
+
+    productsEl.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const image = document.createElement("img");
+    image.className = "photo";
+    image.src = item.imageUrl || "";
+    image.alt = item.name || "Picha ya bidhaa";
+    image.loading = "lazy";
+
+    image.addEventListener("click", () => {
+      openImage(item.imageUrl, item.name);
+    });
+
+    image.addEventListener("error", () => {
+      image.alt = "Picha haijapatikana";
+    });
+
+    const body = document.createElement("div");
+    body.className = "cardbody";
+
+    const name = document.createElement("h3");
+    name.textContent = item.name || "Bidhaa";
+
+    const price = document.createElement("p");
+    price.className = "price";
+
+    const amount = Number(item.price);
+    price.textContent = Number.isFinite(amount)
+      ? "Tsh " + amount.toLocaleString("en-US")
+      : "Bei haijawekwa";
+
+    const seller = document.createElement("p");
+    seller.className = "small";
+    seller.textContent =
+      "Muuzaji: " + (item.storeName || "Haijatajwa");
+
+    const description = document.createElement("p");
+    description.className = "small";
+    description.textContent = item.description || "";
+
+    body.append(name, price, seller, description);
+    card.append(image, body);
+    productsEl.appendChild(card);
+  });
+}
+
+
+/* FULL-SCREEN IMAGE VIEWER */
+
+function openImage(url, name) {
+  if (!url) return;
+
+  let viewer = document.getElementById("marketplaceViewer");
+
+  if (!viewer) {
+    viewer = document.createElement("div");
+    viewer.id = "marketplaceViewer";
+
+    Object.assign(viewer.style, {
+      position: "fixed",
+      inset: "0",
+      background: "rgba(0,0,0,.96)",
+      zIndex: "99999",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: "20px"
+    });
+
+    const close = document.createElement("button");
+    close.textContent = "✕";
+    close.setAttribute("aria-label", "Funga picha");
+
+    Object.assign(close.style, {
+      position: "absolute",
+      top: "15px",
+      right: "15px",
+      background: "#333",
+      color: "white",
+      fontSize: "23px",
+      padding: "10px 15px"
+    });
+
+    const largeImage = document.createElement("img");
+    largeImage.id = "marketplaceLargeImage";
+
+    Object.assign(largeImage.style, {
+      maxWidth: "100%",
+      maxHeight: "88vh",
+      objectFit: "contain",
+      touchAction: "pinch-zoom"
+    });
+
+    close.addEventListener("click", () => {
+      viewer.style.display = "none";
+    });
+
+    viewer.addEventListener("click", event => {
+      if (event.target === viewer) {
+        viewer.style.display = "none";
+      }
+    });
+
+    viewer.append(close, largeImage);
+    document.body.appendChild(viewer);
+  }
+
+  const largeImage =
+    document.getElementById("marketplaceLargeImage");
+
+  largeImage.src = url;
+  largeImage.alt = name || "Picha ya bidhaa";
+  viewer.style.display = "flex";
+}
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    const viewer = document.getElementById("marketplaceViewer");
+
+    if (viewer) {
+      viewer.style.display = "none";
+    }
+  }
+});
+
+
+/* PRODUCT SEARCH */
+
+search.addEventListener("input", renderProducts);
+
+
+/* SELLER PRODUCT SUBMISSION */
+
+productForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!selectedFile) {
+    alert("Tafadhali chagua picha ya bidhaa kwanza.");
+    return;
+  }
+
+  const button = productForm.querySelector(
+    'button[type="submit"]'
+  );
+
+  const originalText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = "Inapakia bidhaa...";
+
+  try {
+    const storeName =
+      document.getElementById("sellerName").value.trim();
+
+    const name =
+      document.getElementById("productName").value.trim();
+
+    const price =
+      Number(document.getElementById("price").value);
+
+    const description =
+      document.getElementById("description").value.trim();
+
+    if (!storeName || !name || !Number.isFinite(price) || price <= 0) {
+      throw new Error("Tafadhali jaza taarifa sahihi za bidhaa.");
+    }
+
+    const safeName = selectedFile.name.replace(
+      /[^a-zA-Z0-9._-]/g,
+      "_"
+    );
+
+    const fileName = Date.now() + "_" + safeName;
+
+    const storageRef = ref(
+      storage,
+      "products/" + fileName
+    );
+
+    await uploadBytes(storageRef, selectedFile);
+
+    const imageUrl = await getDownloadURL(storageRef);
+
+    await addDoc(collection(db, "products"), {
+      storeName: storeName,
+      name: name,
+      price: price,
+      description: description,
+      imageUrl: imageUrl,
+      status: "pending",
+      createdAt: serverTimestamp()
+    });
+
+    alert(
+      "Bidhaa imetumwa! Itasubiri idhini ya Admin kuwa Active."
+    );
+
+    productForm.reset();
+
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+    }
+
+    preview.style.display = "none";
+    preview.removeAttribute("src");
+    selectedFile = null;
+
+    document.querySelector('[data-tab="buyer"]')?.click();
+
+  } catch (error) {
+    console.error("Product submission error:", error);
+    alert("Imeshindikana: " + error.message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+});
+
+
+/* FOOTER YEAR */
+
+const year = document.getElementById("year");
+
+if (year) {
+  year.textContent = new Date().getFullYear();
+}
+
+
+/* START MARKETPLACE */
+
+loadProducts();
+
+</script>
