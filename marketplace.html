@@ -1,0 +1,751 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087b35">
+<title>CHI-SHOPPING ONLINE | Marketplace</title>
+<style>
+:root{--green:#087b35;--dark:#056329;--pink:#e83e8c;--ink:#17231b;--muted:#66736a;--line:#dce7df;--bg:#f4f8f5}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(120deg,var(--dark),#10a653);color:white;padding:22px 16px}
+.wrap{width:min(1100px,calc(100% - 28px));margin:auto}
+h1{margin:0;font-size:clamp(22px,4vw,30px)}
+header p{margin:8px 0 0;line-height:1.5}
+main{padding:20px 0 35px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab,button{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer}
+.tab{background:white;color:var(--dark);border:1px solid var(--line)}
+.tab.active,.primary{background:var(--green);color:white}
+.panel{display:none}
+.panel.active{display:block}
+h2{font-size:22px;margin:0 0 8px}
+.muted,.small{color:var(--muted);line-height:1.5}
+.small{font-size:13px}
+.search{margin:15px 0;width:100%}
+input,textarea{width:100%;padding:12px;border:1px solid #cbd8ce;border-radius:9px;font:inherit;background:white}
+textarea{min-height:85px;resize:vertical}
+.field{margin:13px 0}
+.field label{display:block;font-weight:bold;font-size:14px;margin-bottom:7px}
+.form-card,.card{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.form-card{max-width:650px}
+.primary{width:100%;font-size:15px}
+.primary:disabled{opacity:.6;cursor:wait}
+.secondary{background:#eef5ef;color:var(--dark)}
+.danger{background:#fff0f0;color:#9c2424}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.product img{width:100%;height:155px;object-fit:contain;background:#f0f4f1}
+.product-body{padding:11px}
+.product h3{font-size:16px;margin:0 0 8px}
+.price{font-weight:800;color:var(--dark)}
+.status{display:inline-block;padding:4px 9px;border-radius:20px;background:#fff3d7;color:#805400;font-size:12px;font-weight:bold}
+.hidden{display:none!important}
+.error{color:#922;background:#fff0f0;padding:12px;border-radius:9px;overflow-wrap:anywhere}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+@media(min-width:650px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}.product img{height:190px}}
+@media(min-width:950px){.products{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="wrap">
+<h1>CHI-SHOPPING ONLINE</h1>
+<p>Nunua na uza bidhaa kwa urahisi popote ulipo Tanzania.</p>
+</div>
+</header>
+
+<main class="wrap">
+
+<nav class="tabs" aria-label="Marketplace">
+<button class="tab active" type="button" data-tab="buyer">Nunua bidhaa</button>
+<button class="tab" type="button" data-tab="seller">Uza bidhaa</button>
+<button class="tab hidden" type="button" data-tab="admin" id="adminTab">Admin</button>
+<button class="tab" type="button" data-tab="account">Akaunti</button>
+</nav>
+
+<section class="panel active" id="buyer">
+<h2>Bidhaa sokoni</h2>
+<p class="muted">Tafuta bidhaa zinazouzwa na wafanyabiashara.</p>
+<input class="search" id="search" type="search" placeholder="Tafuta bidhaa..." aria-label="Tafuta bidhaa">
+<p class="small" id="productCount">Inapakia bidhaa...</p>
+<div class="products" id="products"></div>
+</section>
+
+<section class="panel" id="seller">
+<h2>Weka bidhaa yako sokoni</h2>
+<p class="muted">Bidhaa itasubiri idhini ya Admin kabla haijaonekana kwa wanunuzi.</p>
+<div class="card" id="sellerGate">Inakagua akaunti...</div>
+
+<form class="form-card hidden" id="productForm">
+
+<div class="field">
+<label for="sellerName">Jina la duka / muuzaji</label>
+<input id="sellerName" required maxlength="100" placeholder="Mfano: Duka la Abdallah">
+</div>
+
+<div class="field">
+<label for="productName">Jina la bidhaa</label>
+<input id="productName" required maxlength="120" placeholder="Mfano: Begi la mkononi">
+</div>
+
+<div class="field">
+<label for="price">Bei (Tsh)</label>
+<input id="price" type="number" min="1" step="1" required placeholder="Mfano: 35000">
+</div>
+
+<div class="field">
+<label for="description">Maelezo ya bidhaa</label>
+<textarea id="description" maxlength="1000" placeholder="Andika maelezo ya bidhaa..."></textarea>
+</div>
+
+<div class="field">
+<label for="photo">Picha ya bidhaa</label>
+<input id="photo" type="file" accept="image/*" required>
+<img id="preview" class="hidden" alt="Picha ya bidhaa" style="display:block;max-width:240px;max-height:200px;object-fit:contain;margin-top:10px">
+</div>
+
+<button class="primary" type="submit">Tuma bidhaa kwa idhini</button>
+</form>
+
+<div id="myProducts"></div>
+</section>
+
+<section class="panel" id="account">
+<h2>Akaunti ya muuzaji</h2>
+<div class="card" id="accountState">Inapakia...</div>
+
+<form class="form-card" id="authForm">
+<div class="field">
+<label for="email">Barua pepe</label>
+<input id="email" type="email" autocomplete="email" required>
+</div>
+
+<div class="field">
+<label for="password">Password (angalau herufi/namba 6)</label>
+<input id="password" type="password" minlength="6" autocomplete="current-password" required>
+</div>
+
+<div class="actions">
+<button class="primary" id="loginBtn" type="button">Ingia</button>
+<button class="secondary" id="registerBtn" type="button">Fungua akaunti</button>
+</div>
+</form>
+
+<button class="danger hidden" id="logoutBtn" type="button">Toka kwenye akaunti</button>
+</section>
+
+<section class="panel" id="admin">
+<h2>Usimamizi wa bidhaa</h2>
+<p class="muted">Idhinisha au kataa bidhaa zilizotumwa na wauzaji.</p>
+<div class="card" id="adminGate">Inakagua ruhusa za Admin...</div>
+<div id="pendingProducts"></div>
+</section>
+
+</main>
+
+<footer>© <span id="year"></span> CHI-SHOPPING ONLINE</footer>
+
+<script type="module">
+import {
+getAuth,
+onAuthStateChanged,
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+signOut
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+import {
+collection,
+doc,
+getDoc,
+getDocs,
+query,
+where,
+addDoc,
+updateDoc,
+serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// CLOUDINARY
+const CLOUD_NAME = "hfahniyj";
+const UPLOAD_PRESET = "chi_shopping_upload";
+const UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`;
+
+// FIRESTORE COLLECTION
+const COLLECTION = "Product";
+
+const $ = id => document.getElementById(id);
+
+let db;
+let auth;
+let currentUser = null;
+let isAdmin = false;
+let allProducts = [];
+let selectedFile = null;
+let previewUrl = null;
+
+// MAKOSA
+function showError(error) {
+console.error(error);
+return `${error?.code || "error"}: ${error?.message || "Kosa lisilojulikana"}`;
+}
+
+// KUBADILI TABS
+function setTab(name) {
+document.querySelectorAll("[data-tab]").forEach(button => {
+button.classList.toggle("active", button.dataset.tab === name);
+});
+
+document.querySelectorAll(".panel").forEach(panel => {
+panel.classList.toggle("active", panel.id === name);
+});
+}
+
+document.querySelectorAll("[data-tab]").forEach(button => {
+button.addEventListener("click", () => setTab(button.dataset.tab));
+});
+
+// KUTENGENEZA MAANDISHI SALAMA
+function textElement(tag, text, className = "") {
+const element = document.createElement(tag);
+element.textContent = String(text ?? "");
+if (className) element.className = className;
+return element;
+}
+
+// KUPAKIA BIDHAA ZILIZOIDHINISHWA
+async function loadActiveProducts() {
+const host = $("products");
+host.replaceChildren();
+$("productCount").textContent = "Inapakia bidhaa...";
+
+try {
+const q = query(
+collection(db, COLLECTION),
+where("status", "==", "Active")
+);
+
+const snapshot = await getDocs(q);
+
+allProducts = snapshot.docs.map(document => ({
+id: document.id,
+...document.data()
+}));
+
+renderProducts();
+
+} catch (error) {
+$("productCount").textContent = "Bidhaa hazijapakiwa";
+host.append(
+textElement("div", "Imeshindikana kusoma bidhaa: " + showError(error), "error")
+);
+}
+}
+
+// KUONYESHA BIDHAA
+function renderProducts() {
+const term = $("search").value.trim().toLowerCase();
+
+const found = allProducts.filter(product => {
+const searchable = [
+product.name,
+product.storeName,
+product.description
+].join(" ").toLowerCase();
+
+return searchable.includes(term);
+});
+
+const host = $("products");
+host.replaceChildren();
+
+$("productCount").textContent =
+found.length + " bidhaa zimepatikana";
+
+if (!found.length) {
+host.append(
+textElement(
+"div",
+term ? "Hakuna bidhaa inayolingana na utafutaji wako." : "Hakuna bidhaa zilizoidhinishwa kwa sasa.",
+"card"
+)
+);
+return;
+}
+
+found.forEach(product => {
+const card = document.createElement("article");
+card.className = "product";
+
+const image = document.createElement("img");
+image.src = product.imageUrl || "";
+image.alt = product.name || "Bidhaa";
+image.loading = "lazy";
+
+const body = document.createElement("div");
+body.className = "product-body";
+
+body.append(
+textElement("h3", product.name || "Bidhaa"),
+textElement(
+"p",
+"Tsh " + Number(product.price || 0).toLocaleString("en-US"),
+"price"
+),
+textElement("p", "Muuzaji: " + (product.storeName || "Haijatajwa"), "small"),
+textElement("p", product.description || "", "small")
+);
+
+card.append(image, body);
+host.append(card);
+});
+}
+
+$("search").addEventListener("input", renderProducts);
+
+// KUANGALIA ADMIN
+async function checkAdmin(user) {
+try {
+const snapshot = await getDoc(doc(db, "admins", user.uid));
+
+return snapshot.exists() &&
+snapshot.data().active === true;
+
+} catch (error) {
+console.error("Admin check", error);
+return false;
+}
+}
+
+// MTUMIAJI AKITOKA
+function signedOut() {
+currentUser = null;
+isAdmin = false;
+
+$("accountState").textContent =
+"Hujaingia. Fungua akaunti au ingia ili kutuma bidhaa.";
+
+$("authForm").classList.remove("hidden");
+$("logoutBtn").classList.add("hidden");
+
+$("sellerGate").textContent =
+"Ingia kwenye akaunti kupitia kichupo cha Akaunti ili uweze kutuma bidhaa.";
+
+$("productForm").classList.add("hidden");
+$("adminTab").classList.add("hidden");
+
+$("adminGate").textContent = "Huna ruhusa ya Admin.";
+
+$("pendingProducts").replaceChildren();
+$("myProducts").replaceChildren();
+}
+
+// MTUMIAJI AKIINGIA
+async function signedIn(user) {
+currentUser = user;
+isAdmin = await checkAdmin(user);
+
+$("accountState").textContent =
+"Umeingia kama: " + (user.email || user.uid);
+
+$("authForm").classList.add("hidden");
+$("logoutBtn").classList.remove("hidden");
+
+$("sellerGate").textContent =
+"Umeingia. Unaweza kutuma bidhaa zako.";
+
+$("productForm").classList.remove("hidden");
+
+$("adminTab").classList.toggle("hidden", !isAdmin);
+
+$("adminGate").textContent = isAdmin
+? "Karibu Admin. Unaweza kuidhinisha bidhaa."
+: "Akaunti hii si ya Admin.";
+
+await loadMyProducts();
+
+if (isAdmin) {
+await loadPendingProducts();
+}
+}
+
+// KUINGIA
+$("loginBtn").addEventListener("click", async () => {
+try {
+await signInWithEmailAndPassword(
+auth,
+$("email").value.trim(),
+$("password").value
+);
+} catch (error) {
+alert("Imeshindikana kuingia: " + showError(error));
+}
+});
+
+// KUFUNGUA AKAUNTI
+$("registerBtn").addEventListener("click", async () => {
+try {
+await createUserWithEmailAndPassword(
+auth,
+$("email").value.trim(),
+$("password").value
+);
+} catch (error) {
+alert("Imeshindikana kufungua akaunti: " + showError(error));
+}
+});
+
+// KUTOKA
+$("logoutBtn").addEventListener("click", async () => {
+try {
+await signOut(auth);
+} catch (error) {
+alert("Imeshindikana kutoka: " + showError(error));
+}
+});
+
+// PICHA PREVIEW
+$("photo").addEventListener("change", () => {
+const file = $("photo").files[0];
+
+selectedFile = null;
+
+if (previewUrl) {
+URL.revokeObjectURL(previewUrl);
+}
+
+previewUrl = null;
+
+if (!file) {
+$("preview").classList.add("hidden");
+return;
+}
+
+if (!file.type.startsWith("image/")) {
+alert("Chagua faili la picha.");
+$("photo").value = "";
+$("preview").classList.add("hidden");
+return;
+}
+
+selectedFile = file;
+previewUrl = URL.createObjectURL(file);
+
+$("preview").src = previewUrl;
+$("preview").classList.remove("hidden");
+});
+
+// KUTUMA BIDHAA
+$("productForm").addEventListener("submit", async event => {
+event.preventDefault();
+
+if (!currentUser) {
+alert("Ingia kwanza.");
+return;
+}
+
+if (!selectedFile) {
+alert("Chagua picha ya bidhaa.");
+return;
+}
+
+if (selectedFile.size > 10 * 1024 * 1024) {
+alert("Picha isizidi 10MB.");
+return;
+}
+
+const button = $("productForm").querySelector("button[type=submit]");
+
+button.disabled = true;
+button.textContent = "Inatuma bidhaa...";
+
+try {
+const storeName = $("sellerName").value.trim();
+const name = $("productName").value.trim();
+const price = Number($("price").value);
+const description = $("description").value.trim();
+
+if (!storeName || !name || !Number.isFinite(price) || price <= 0) {
+throw new Error("Jaza taarifa sahihi za bidhaa.");
+}
+
+// HATUA YA 1: PICHA KWENDA CLOUDINARY
+const formData = new FormData();
+
+formData.append("file", selectedFile);
+formData.append("upload_preset", UPLOAD_PRESET);
+
+const response = await fetch(UPLOAD_URL, {
+method: "POST",
+body: formData
+});
+
+const uploaded = await response.json().catch(() => ({}));
+
+if (!response.ok || !uploaded.secure_url) {
+throw new Error(
+uploaded.error?.message || "Cloudinary imeshindwa kupakia picha."
+);
+}
+
+// HATUA YA 2: TAARIFA KWENDA FIRESTORE
+await addDoc(collection(db, COLLECTION), {
+storeName,
+name,
+price,
+description,
+imageUrl: uploaded.secure_url,
+imagePublicId: uploaded.public_id || "",
+imageStorage: "cloudinary",
+ownerId: currentUser.uid,
+status: "Pending",
+createdAt: serverTimestamp()
+});
+
+alert("Bidhaa imetumwa. Inasubiri idhini ya Admin.");
+
+$("productForm").reset();
+selectedFile = null;
+
+if (previewUrl) {
+URL.revokeObjectURL(previewUrl);
+}
+
+previewUrl = null;
+$("preview").removeAttribute("src");
+$("preview").classList.add("hidden");
+
+await loadMyProducts();
+setTab("seller");
+
+} catch (error) {
+alert("Imeshindikana kutuma bidhaa: " + showError(error));
+
+} finally {
+button.disabled = false;
+button.textContent = "Tuma bidhaa kwa idhini";
+}
+});
+
+// BIDHAA ZA MUUZAJI
+async function loadMyProducts() {
+if (!currentUser) return;
+
+const host = $("myProducts");
+host.replaceChildren();
+
+host.append(textElement("h3", "Bidhaa zangu"));
+
+try {
+const q = query(
+collection(db, COLLECTION),
+where("ownerId", "==", currentUser.uid)
+);
+
+const snapshot = await getDocs(q);
+
+if (snapshot.empty) {
+host.append(
+textElement("p", "Bado hujatuma bidhaa.", "muted")
+);
+return;
+}
+
+snapshot.forEach(document => {
+const product = document.data();
+const card = document.createElement("div");
+
+card.className = "card";
+
+card.append(
+textElement("strong", product.name || "Bidhaa"),
+textElement(
+"p",
+"Tsh " + Number(product.price || 0).toLocaleString("en-US")
+),
+textElement(
+"span",
+"Hali: " + (product.status || "Haijatajwa"),
+"status"
+)
+);
+
+host.append(card);
+});
+
+} catch (error) {
+host.append(
+textElement(
+"p",
+"Imeshindikana kupata bidhaa zako: " + showError(error),
+"error"
+)
+);
+}
+}
+
+// BIDHAA ZINAZOSUBIRI IDHINI
+async function loadPendingProducts() {
+if (!isAdmin) return;
+
+const host = $("pendingProducts");
+host.replaceChildren();
+
+try {
+const q = query(
+collection(db, COLLECTION),
+where("status", "==", "Pending")
+);
+
+const snapshot = await getDocs(q);
+
+if (snapshot.empty) {
+host.append(
+textElement("p", "Hakuna bidhaa zinazosubiri idhini.", "muted")
+);
+return;
+}
+
+snapshot.forEach(document => {
+const product = document.data();
+const card = document.createElement("div");
+
+card.className = "card";
+
+const image = document.createElement("img");
+image.src = product.imageUrl || "";
+image.alt = product.name || "Bidhaa";
+image.style.cssText =
+"width:130px;max-height:130px;object-fit:contain";
+
+const approve = document.createElement("button");
+approve.className = "primary";
+approve.textContent = "Idhinisha bidhaa";
+
+approve.addEventListener("click", () => {
+reviewProduct(document.id, "Active");
+});
+
+const reject = document.createElement("button");
+reject.className = "danger";
+reject.textContent = "Kataa bidhaa";
+
+reject.addEventListener("click", () => {
+reviewProduct(document.id, "Rejected");
+});
+
+card.append(
+textElement("h3", product.name || "Bidhaa"),
+textElement("p", "Muuzaji: " + (product.storeName || "Haijatajwa")),
+textElement(
+"p",
+"Tsh " + Number(product.price || 0).toLocaleString("en-US")
+),
+image,
+document.createElement("br"),
+approve,
+reject
+);
+
+host.append(card);
+});
+
+} catch (error) {
+host.append(
+textElement(
+"p",
+"Imeshindikana kupata bidhaa: " + showError(error),
+"error"
+)
+);
+}
+}
+
+// ADMIN KUIDHINISHA AU KUKATAA
+async function reviewProduct(id, status) {
+if (!isAdmin || !currentUser) return;
+
+const question = status === "Active"
+? "Idhinisha bidhaa hii?"
+: "Kataa bidhaa hii?";
+
+if (!confirm(question)) return;
+
+try {
+await updateDoc(doc(db, COLLECTION, id), {
+status,
+reviewedAt: serverTimestamp(),
+reviewedBy: currentUser.uid
+});
+
+alert(
+status === "Active"
+? "Bidhaa imeidhinishwa."
+: "Bidhaa imekataliwa."
+);
+
+await loadPendingProducts();
+await loadActiveProducts();
+
+} catch (error) {
+alert("Imeshindikana kubadilisha hali: " + showError(error));
+}
+}
+
+// KUANZISHA MARKETPLACE
+async function start() {
+try {
+const config = await import("./firebase-config.js");
+
+db = config.db;
+
+if (!db) {
+throw new Error(
+"firebase-config.js lazima iwe na export const db = getFirestore(app)."
+);
+}
+
+auth = getAuth();
+
+onAuthStateChanged(auth, async user => {
+try {
+if (user) {
+await signedIn(user);
+} else {
+signedOut();
+}
+} catch (error) {
+console.error(error);
+}
+});
+
+await loadActiveProducts();
+
+} catch (error) {
+$("productCount").textContent = "Marketplace haijaanza";
+
+$("products").replaceChildren(
+textElement(
+"p",
+"Tatizo la kuanzisha Marketplace: " + showError(error),
+"error"
+)
+);
+
+$("sellerGate").textContent =
+"Hakikisha firebase-config.js ipo folder moja na marketplace.html na inatoa db.";
+}
+}
+
+$("year").textContent = new Date().getFullYear();
+
+start();
+
+</script>
+</body>
+</html>
