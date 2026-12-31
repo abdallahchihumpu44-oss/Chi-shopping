@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#087b35">
+  <title>CHI-SHOPPING ONLINE | Marketplace</title>
+  <style>
+    :root {
+      --green: #087b35;
+      --green-dark: #056329;
+      --text: #17231b;
+      --muted: #66736a;
+      --border: #dce7df;
+      --background: #f4f8f5;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--text); background: var(--background); }
+    header { color: #fff; background: linear-gradient(120deg, var(--green-dark), #10a653); padding: 22px 16px; }
+    .header-inner, main, footer { width: min(1100px, calc(100% - 28px)); margin: 0 auto; }
+    .brand { margin: 0; font-size: clamp(21px, 4vw, 30px); font-weight: 800; }
+    .tagline { margin: 8px 0 0; line-height: 1.5; }
+    main { padding: 20px 0 34px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab { border: 1px solid var(--border); background: #fff; color: var(--green-dark); padding: 12px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .tab.active { background: var(--green); color: #fff; border-color: var(--green); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .section-heading { margin: 0 0 7px; font-size: 22px; }
+    .muted { color: var(--muted); line-height: 1.5; }
+    .search-wrap { margin: 18px 0 10px; }
+    input, textarea { width: 100%; border: 1px solid #cbd8ce; border-radius: 9px; padding: 12px 13px; font: inherit; background: #fff; color: var(--text); }
+    input:focus, textarea:focus { outline: 2px solid #a8dcb8; border-color: var(--green); }
+    .count { color: var(--muted); font-size: 14px; margin: 10px 0 14px; }
+    .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .card { min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(15,60,30,.05); }
+    .photo { display: block; width: 100%; height: 155px; object-fit: contain; background: #f0f4f1; cursor: zoom-in; }
+    .cardbody { padding: 11px; }
+    .cardbody h3 { margin: 0 0 8px; font-size: 16px; overflow-wrap: anywhere; }
+    .price { color: var(--green-dark); font-weight: 800; margin: 0 0 7px; }
+    .small { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 5px 0 0; overflow-wrap: anywhere; }
+    .empty { grid-column: 1 / -1; padding: 22px 14px; text-align: center; color: var(--muted); background: #fff; border: 1px dashed #b9cbbd; border-radius: 10px; overflow-wrap: anywhere; }
+    .error { color: #8b1e1e; border-color: #e3b5b5; background: #fff7f7; }
+    .form-card { max-width: 650px; padding: 18px; background: #fff; border: 1px solid var(--border); border-radius: 13px; }
+    .field { margin: 14px 0; }
+    .field label { display: block; margin-bottom: 7px; font-weight: 700; font-size: 14px; }
+    textarea { min-height: 95px; resize: vertical; }
+    .primary { width: 100%; border: 0; border-radius: 9px; padding: 13px 16px; color: #fff; background: var(--green); font-weight: 700; font-size: 16px; cursor: pointer; }
+    .primary:hover { background: var(--green-dark); }
+    .primary:disabled { opacity: .65; cursor: wait; }
+    #preview { display: none; width: min(100%, 280px); max-height: 220px; object-fit: contain; margin-top: 10px; border: 1px solid var(--border); border-radius: 9px; background: #f5f7f5; }
+    footer { padding: 18px 0 25px; text-align: center; color: var(--muted); font-size: 13px; }
+    #marketplaceViewer { display: none; position: fixed; inset: 0; z-index: 99999; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.96); }
+    #marketplaceViewer img { max-width: 100%; max-height: 88vh; object-fit: contain; touch-action: pinch-zoom; user-select: none; }
+    #marketplaceViewer button { position: absolute; top: 15px; right: 15px; border: 0; border-radius: 8px; padding: 10px 15px; background: #333; color: white; font-size: 23px; cursor: pointer; }
+    @media (min-width: 650px) { .products { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .photo { height: 195px; } }
+    @media (min-width: 950px) { .products { grid-template-columns: repeat(4, minmax(0, 1fr)); } .photo { height: 215px; } }
+    @media (max-width: 360px) { .header-inner, main, footer { width: calc(100% - 20px); } .products { gap: 8px; } .photo { height: 125px; } .cardbody { padding: 8px; } .cardbody h3 { font-size: 14px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1 class="brand">CHI-SHOPPING ONLINE</h1>
+      <p class="tagline">Karibu kwenye Marketplace yetu. Nunua na uza bidhaa kwa urahisi popote ulipo Tanzania.</p>
+    </div>
+  </header>
+
+  <main>
+    <nav class="tabs" aria-label="Marketplace">
+      <button class="tab active" type="button" data-tab="buyer">Nunua bidhaa</button>
+      <button class="tab" type="button" data-tab="seller">Uza bidhaa</button>
+    </nav>
+
+    <section class="panel active" id="buyer">
+      <h2 class="section-heading">Marketplace</h2>
+      <p class="muted">Tafuta bidhaa zinazouzwa na wafanyabiashara.</p>
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="Tafuta bidhaa hapa..." aria-label="Tafuta bidhaa">
+      </div>
+      <p class="count" id="productCount">Inapakia bidhaa...</p>
+      <div class="products" id="products" aria-live="polite">
+        <div class="empty">Inapakia bidhaa...</div>
+      </div>
+    </section>
+
+    <section class="panel" id="seller">
+      <h2 class="section-heading">Weka bidhaa yako sokoni</h2>
+      <p class="muted">Jaza taarifa za bidhaa na uchague picha yake. Bidhaa itasubiri idhini ya Admin kabla haijaonekana kwa wanunuzi.</p>
+      <form class="form-card" id="productForm">
+        <div class="field">
+          <label for="sellerName">Jina la duka / muuzaji</label>
+          <input id="sellerName" name="sellerName" type="text" required maxlength="100" placeholder="Mfano: Duka la Abdallah">
+        </div>
+        <div class="field">
+          <label for="productName">Jina la bidhaa</label>
+          <input id="productName" name="productName" type="text" required maxlength="120" placeholder="Mfano: Begi la mkononi">
+        </div>
+        <div class="field">
+          <label for="price">Bei (Tsh)</label>
+          <input id="price" name="price" type="number" min="1" step="1" required placeholder="Mfano: 35000">
+        </div>
+        <div class="field">
+          <label for="description">Maelezo ya bidhaa</label>
+          <textarea id="description" name="description" maxlength="1000" placeholder="Andika maelezo ya bidhaa..."></textarea>
+        </div>
+        <div class="field">
+          <label for="photo">Picha ya bidhaa</label>
+          <input id="photo" name="photo" type="file" accept="image/*" required>
+          <img id="preview" alt="Muonekano wa picha uliyochagua">
+        </div>
+        <button class="primary" type="submit">Tuma bidhaa</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>© <span id="year"></span> CHI-SHOPPING ONLINE</footer>
+
+  <script type="module">
+    const productsEl = document.getElementById("products");
+    const productCount = document.getElementById("productCount");
+    const search = document.getElementById("search");
+    const photoInput = document.getElementById("photo");
+    const preview = document.getElementById("preview");
+    const productForm = document.getElementById("productForm");
+
+    let db;
+    let firestore;
+
+    // Cloudinary: picha zinapakiwa hapa; Firestore huhifadhi URL na taarifa za bidhaa.
+    const CLOUDINARY_CLOUD_NAME = "hfahniyj";
+    const CLOUDINARY_UPLOAD_PRESET = "chi_shopping_upload";
+    const CLOUDINARY_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
+    let allProducts = [];
+    let selectedFile = null;
+    let previewUrl = null;
+
+    function showLoadError(error) {
+      console.error("Marketplace loading error:", error);
+      const detail = error && (error.code || error.message)
+        ? String(error.code || error.message)
+        : "Sababu haijajulikana";
+      productCount.textContent = "Bidhaa hazijapakiwa.";
+      productsEl.replaceChildren();
+      const message = document.createElement("div");
+      message.className = "empty error";
+      message.textContent = "Imeshindikana kuunganisha au kusoma Firebase. Kosa: " + detail;
+      productsEl.appendChild(message);
+    }
+
+    function showMessage(text, isError = false) {
+      productsEl.replaceChildren();
+      const message = document.createElement("div");
+      message.className = isError ? "empty error" : "empty";
+      message.textContent = text;
+      productsEl.appendChild(message);
+    }
+
+    function setupNavigation() {
+      const tabs = document.querySelectorAll("[data-tab]");
+      const panels = document.querySelectorAll(".panel");
+      tabs.forEach(button => {
+        button.addEventListener("click", () => {
+          tabs.forEach(tab => tab.classList.toggle("active", tab === button));
+          panels.forEach(panel => panel.classList.toggle("active", panel.id === button.dataset.tab));
+        });
+      });
+    }
+
+    function setupImagePreview() {
+      photoInput.addEventListener("change", () => {
+        const file = photoInput.files[0];
+        if (previewUrl) {
+          URL.revokeObjectURL(previewUrl);
+          previewUrl = null;
+        }
+        selectedFile = null;
+        if (!file) {
+          preview.style.display = "none";
+          return;
+        }
+        if (!file.type.startsWith("image/")) {
+          alert("Tafadhali chagua picha sahihi.");
+          photoInput.value = "";
+          preview.style.display = "none";
+          return;
+        }
+        selectedFile = file;
+        previewUrl = URL.createObjectURL(file);
+        preview.src = previewUrl;
+        preview.style.display = "block";
+      });
+    }
+
+    async function loadProducts() {
+      productCount.textContent = "Inapakia bidhaa...";
+      showMessage("Inapakia bidhaa...");
+      try {
+        const activeProductsQuery = firestore.query(
+          firestore.collection(db, "products"),
+          firestore.where("status", "==", "Active")
+        );
+        const snapshot = await firestore.getDocs(activeProductsQuery);
+        allProducts = snapshot.docs.map(document => ({
+          id: document.id,
+          ...document.data()
+        }));
+        renderProducts();
+      } catch (error) {
+        showLoadError(error);
+      }
+    }
+
+    function renderProducts() {
+      const term = search.value.trim().toLowerCase();
+      const filtered = allProducts.filter(product => {
+        const searchableText = [
+          product.name || "",
+          product.storeName || "",
+          product.description || ""
+        ].join(" ").toLowerCase();
+        return searchableText.includes(term);
+      });
+
+      productsEl.replaceChildren();
+      productCount.textContent = filtered.length + " bidhaa zimepatikana";
+
+      if (!filtered.length) {
+        showMessage(term
+          ? "Hakuna bidhaa inayolingana na utafutaji wako."
+          : "Hakuna bidhaa zilizoidhinishwa kwa sasa.");
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const image = document.createElement("img");
+        image.className = "photo";
+        image.src = item.imageUrl || "";
+        image.alt = item.name || "Picha ya bidhaa";
+        image.loading = "lazy";
+        image.addEventListener("click", () => openImage(item.imageUrl, item.name));
+        image.addEventListener("error", () => { image.alt = "Picha haijapatikana"; });
+
+        const body = document.createElement("div");
+        body.className = "cardbody";
+        const name = document.createElement("h3");
+        name.textContent = item.name || "Bidhaa";
+
+        const price = document.createElement("p");
+        price.className = "price";
+        const amount = Number(item.price);
+        price.textContent = Number.isFinite(amount)
+          ? "Tsh " + amount.toLocaleString("en-US")
+          : "Bei haijawekwa";
+
+        const seller = document.createElement("p");
+        seller.className = "small";
+        seller.textContent = "Muuzaji: " + (item.storeName || "Haijatajwa");
+
+        const description = document.createElement("p");
+        description.className = "small";
+        description.textContent = item.description || "";
+
+        body.append(name, price, seller, description);
+        card.append(image, body);
+        productsEl.appendChild(card);
+      });
+    }
+
+    function openImage(url, name) {
+      if (!url) return;
+      let viewer = document.getElementById("marketplaceViewer");
+      if (!viewer) {
+        viewer = document.createElement("div");
+        viewer.id = "marketplaceViewer";
+        const close = document.createElement("button");
+        close.type = "button";
+        close.textContent = "✕";
+        close.setAttribute("aria-label", "Funga picha");
+        const largeImage = document.createElement("img");
+        largeImage.id = "marketplaceLargeImage";
+        close.addEventListener("click", () => { viewer.style.display = "none"; });
+        viewer.addEventListener("click", event => {
+          if (event.target === viewer) viewer.style.display = "none";
+        });
+        viewer.append(close, largeImage);
+        document.body.appendChild(viewer);
+      }
+      const largeImage = document.getElementById("marketplaceLargeImage");
+      largeImage.src = url;
+      largeImage.alt = name || "Picha ya bidhaa";
+      viewer.style.display = "flex";
+    }
+
+    function setupImageViewer() {
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          const viewer = document.getElementById("marketplaceViewer");
+          if (viewer) viewer.style.display = "none";
+        }
+      });
+    }
+
+    function setupSellerForm() {
+      productForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!selectedFile) {
+          alert("Tafadhali chagua picha ya bidhaa kwanza.");
+          return;
+        }
+
+        const button = productForm.querySelector('button[type="submit"]');
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = "Inatuma bidhaa...";
+
+        try {
+          const storeName = document.getElementById("sellerName").value.trim();
+          const name = document.getElementById("productName").value.trim();
+          const price = Number(document.getElementById("price").value);
+          const description = document.getElementById("description").value.trim();
+
+          if (!storeName || !name || !Number.isFinite(price) || price <= 0) {
+            throw new Error("Tafadhali jaza taarifa sahihi za bidhaa.");
+          }
+
+          if (!selectedFile.type.startsWith("image/")) {
+            throw new Error("Faili uliyochagua si picha.");
+          }
+          if (selectedFile.size > 10 * 1024 * 1024) {
+            throw new Error("Picha imezidi 10 MB. Chagua picha ndogo zaidi.");
+          }
+
+          // Hatua ya 1: pakia picha Cloudinary kwa Unsigned Upload Preset.
+          const uploadData = new FormData();
+          uploadData.append("file", selectedFile);
+          uploadData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+          const cloudinaryResponse = await fetch(CLOUDINARY_UPLOAD_URL, {
+            method: "POST",
+            body: uploadData
+          });
+          const cloudinaryResult = await cloudinaryResponse.json().catch(() => ({}));
+
+          if (!cloudinaryResponse.ok || !cloudinaryResult.secure_url) {
+            const cloudinaryMessage = cloudinaryResult.error?.message || "Cloudinary imeshindwa kupokea picha.";
+            throw new Error(cloudinaryMessage);
+          }
+
+          const imageUrl = cloudinaryResult.secure_url;
+
+          // Hatua ya 2: hifadhi taarifa na URL ya picha kwenye Firestore.
+          await firestore.addDoc(firestore.collection(db, "products"), {
+            storeName,
+            name,
+            price,
+            description,
+            imageUrl,
+            imagePublicId: cloudinaryResult.public_id || "",
+            imageStorage: "cloudinary",
+            status: "pending",
+            createdAt: firestore.serverTimestamp()
+          });
+
+          alert("Bidhaa imetumwa kikamilifu! Picha imehifadhiwa Cloudinary na taarifa zimehifadhiwa Firestore. Itasubiri idhini ya Admin.");
+          productForm.reset();
+          if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+          }
+          preview.style.display = "none";
+          preview.removeAttribute("src");
+          selectedFile = null;
+          document.querySelector('[data-tab="buyer"]')?.click();
+        } catch (error) {
+          console.error("Product submission error:", error);
+          alert("Imeshindikana kutuma bidhaa: " + (error.code || error.message || "Kosa lisilojulikana"));
+        } finally {
+          button.disabled = false;
+          button.textContent = originalText;
+        }
+      });
+    }
+
+    async function startMarketplace() {
+      try {
+        const [firebaseConfig, firestoreModule] = await Promise.all([
+          import("./firebase-config.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js")
+        ]);
+
+        db = firebaseConfig.db;
+        firestore = firestoreModule;
+
+        if (!db) {
+          throw new Error("firebase-config.js haijatoa db. Hakikisha ina export const db = getFirestore(app).");
+        }
+
+        setupNavigation();
+        setupImagePreview();
+        setupImageViewer();
+        setupSellerForm();
+        search.addEventListener("input", renderProducts);
+        await loadProducts();
+      } catch (error) {
+        showLoadError(error);
+      }
+    }
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+    startMarketplace();
+  </script>
+</body>
+</html>
