@@ -155,60 +155,82 @@
     const filtered = localProducts.filter(item =>
       (item.name + ' ' + item.seller + ' ' + item.description).toLowerCase().includes(term)
     );
-    products.innerHTML = '';
-    if (!filtered.length) {
-      products.innerHTML = '<div class="empty">Hakuna bidhaa ya kuonyesha kwa sasa katika mfano huu.</div>';
-      return;
-    }
-    filtered.forEach(item => {
-      const card = document.createElement('article');
-      card.className = 'card';
-      const img = document.createElement('img');
-      img.className = 'photo';
-      img.src = item.image;
-      img.alt = item.name;
-      const body = document.createElement('div');
-      body.className = 'cardbody';
-      const title = document.createElement('h3');
-      title.textContent = item.name;
-      const price = document.createElement('p');
-      price.className = 'price';
-      price.textContent = 'Tsh ' + Number(item.price).toLocaleString('en-US');
-      const seller = document.createElement('p');
-      seller.className = 'small';
-      seller.textContent = 'Muuzaji: ' + item.seller;
-      const desc = document.createElement('p');
-      desc.className = 'small';
-      desc.textContent = item.description;
-      body.append(title, price, seller, desc);
-      card.append(img, body);
-      products.append(card);
-    });
-  }
+    html
+<script type="module">
+import { db, storage } from "/Chi-shopping/firebase-config.js";
+import { collection, addDoc, getDocs, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    if (!selectedImageUrl) {
-      alert('Tafadhali chagua picha ya bidhaa kwanza.');
-      return;
-    }
-    localProducts.unshift({
-      seller: document.getElementById('sellerName').value.trim(),
-      name: document.getElementById('productName').value.trim(),
-      price: document.getElementById('price').value,
-      description: document.getElementById('description').value.trim(),
-      image: selectedImageUrl
-    });
-    form.reset();
-    preview.style.display = 'none';
-    selectedImageUrl = '';
-    renderProducts();
-    document.querySelector('[data-tab="buyer"]').click();
-    alert('Bidhaa imeongezwa kwenye mfano huu kwenye kivinjari chako. Bado haijachapishwa mtandaoni.');
+const tabs = document.querySelectorAll('[data-tab]');
+const panels = document.querySelectorAll('.panel');
+tabs.forEach(b => b.addEventListener('click', () => {
+  tabs.forEach(i => i.classList.toggle('active', i===b));
+  panels.forEach(p => p.classList.toggle('active', p.id===b.dataset.tab));
+}));
+
+const photoInput = document.getElementById('photo');
+const preview = document.getElementById('preview');
+let selectedFile = null;
+photoInput.addEventListener('change', () => {
+  const file = photoInput.files[0];
+  if(!file || !file.type.startsWith('image/')){ preview.style.display='none'; selectedFile=null; return; }
+  selectedFile = file;
+  preview.src = URL.createObjectURL(file);
+  preview.style.display='block';
+});
+
+const productsEl = document.getElementById('products');
+const search = document.getElementById('search');
+let allProducts = [];
+
+async function loadProducts(){
+  productsEl.innerHTML = '<div class="empty">Inapakia bidhaa...</div>';
+  const q = query(collection(db,"products"), where("status","==","Active"));
+  const snap = await getDocs(q);
+  allProducts = snap.docs.map(d => d.data());
+  renderProducts();
+}
+function renderProducts(){
+  const term = search.value.trim().toLowerCase();
+  const filtered = allProducts.filter(p => (p.name+" "+p.storeName+" "+p.description).toLowerCase().includes(term));
+  productsEl.innerHTML = '';
+  if(!filtered.length){ productsEl.innerHTML='<div class="empty">Hakuna bidhaa ya kuonyesha.</div>'; return; }
+  filtered.forEach(item => {
+    const card = document.createElement('article'); card.className='card';
+    card.innerHTML = `<img class="photo" src="${item.imageUrl}" alt="${item.name}"><div class="cardbody"><h3>${item.name}</h3><p class="price">Tsh ${Number(item.price).toLocaleString('en-US')}</p><p class="small">Muuzaji: ${item.storeName}</p><p class="small">${item.description||''}</p></div>`;
+    productsEl.append(card);
   });
+}
+search.addEventListener('input', renderProducts);
 
-  search.addEventListener('input', renderProducts);
-  document.getElementById('year').textContent = new Date().getFullYear();
+document.getElementById('productForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  if(!selectedFile){ alert('Chagua picha kwanza'); return; }
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled=true; btn.textContent='Inapakia...';
+  try{
+    const fileName = Date.now()+'_'+selectedFile.name;
+    const storageRef = ref(storage, 'products/'+fileName);
+    await uploadBytes(storageRef, selectedFile);
+    const imageUrl = await getDownloadURL(storageRef);
+    await addDoc(collection(db,"products"),{
+      storeName: document.getElementById('sellerName').value.trim(),
+      name: document.getElementById('productName').value.trim(),
+      price: Number(document.getElementById('price').value),
+      description: document.getElementById('description').value.trim(),
+      imageUrl: imageUrl,
+      status: "pending",
+      createdAt: serverTimestamp()
+    });
+    alert('Bidhaa imetumwa! Itasubiri idhini ya Admin kuwa Active.');
+    e.target.reset(); preview.style.display='none'; selectedFile=null;
+    document.querySelector('[data-tab="buyer"]').click();
+  }catch(err){ alert('Imeshindikana: '+err.message); }
+  btn.disabled=false; btn.textContent='Onyesha bidhaa kwenye mfano huu';
+});
+
+document.getElementById('year').textContent = new Date().getFullYear();
+loadProducts();
 </script>
 </body>
 </html>
