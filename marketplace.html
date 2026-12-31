@@ -279,7 +279,7 @@
     }
 
     @media (min-width: 900px) {
-      .products {
+      .product {
         grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
@@ -461,23 +461,23 @@
     });
   }
 
-  async function loadProducts() {
+  async function loadProduct() {
     productCount.textContent = "Inapakia bidhaa...";
 
     try {
-      const productsQuery = query(
+      const productQuery = query(
         collection(db, "products"),
         where("status", "==", "Active")
       );
 
       const snapshot = await getDocs(productsQuery);
 
-      allProducts = snapshot.docs.map(document => ({
+      allProduct = snapshot.docs.map(document => ({
         id: document.id,
         ...document.data()
       }));
 
-      renderProducts();
+      renderProduct();
 
     } catch (error) {
       console.error("Product loading error:", error);
@@ -491,11 +491,11 @@
       message.textContent =
         "Imeshindikana kupakia bidhaa. Tafadhali angalia muunganisho wa Firebase na Firestore Rules.";
 
-      productsContainer.appendChild(message);
+      productContainer.appendChild(message);
     }
   }
 
-  function renderProducts() {
+  function renderProduct() {
     const term = search.value.trim().toLowerCase();
 
     const filtered = allProducts.filter(product => {
@@ -522,7 +522,7 @@
         ? "Hakuna bidhaa inayolingana na utafutaji wako."
         : "Bado hakuna bidhaa zilizopitishwa na Admin.";
 
-      productsContainer.appendChild(empty);
+      productContainer.appendChild(empty);
       return;
     }
 
@@ -776,20 +776,20 @@
 
       search.addEventListener("input", renderProducts);
 
-      loadProducts();
+      loadProduct();
 
     } catch (error) {
       console.error("Marketplace startup error:", error);
 
       productCount.textContent = "Marketplace haijaanza.";
 
-      productsContainer.innerHTML = "";
+      productContainer.innerHTML = "";
 
       const message = document.createElement("div");
       message.className = "error";
       message.textContent = error.message;
 
-      productsContainer.appendChild(message);
+      productContainer.appendChild(message);
     }
   }
 
