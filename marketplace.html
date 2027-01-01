@@ -133,6 +133,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}
 <div class="actions">
 <button class="primary" id="loginBtn" type="button">Ingia</button>
 <button class="secondary" id="registerBtn" type="button">Fungua akaunti</button>
+<button class="secondary" id="resetPasswordBtn" type="button">Sahau nenosiri?</button>
 </div>
 </form>
 
@@ -156,6 +157,7 @@ getAuth,
 onAuthStateChanged,
 createUserWithEmailAndPassword,
 signInWithEmailAndPassword,
+sendPasswordResetEmail,
 signOut
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
@@ -193,6 +195,45 @@ let previewUrl = null;
 function showError(error) {
 console.error(error);
 return `${error?.code || "error"}: ${error?.message || "Kosa lisilojulikana"}`;
+}
+
+function validateAuthEmail() {
+const emailInput = $("email");
+const email = emailInput.value.trim();
+emailInput.value = email;
+
+if (!email) {
+alert("Tafadhali ingiza barua pepe yako.");
+emailInput.focus();
+return null;
+}
+
+if (!emailInput.checkValidity()) {
+alert("Tafadhali ingiza barua pepe sahihi, kwa mfano jina@example.com.");
+emailInput.focus();
+return null;
+}
+
+return email;
+}
+
+function showAuthError(error, action) {
+console.error(error);
+
+const messages = {
+"auth/invalid-email": "Barua pepe si sahihi. Tafadhali hakiki anwani yako.",
+"auth/user-not-found": "Barua pepe au nenosiri si sahihi.",
+"auth/wrong-password": "Barua pepe au nenosiri si sahihi.",
+"auth/invalid-credential": "Barua pepe au nenosiri si sahihi.",
+"auth/email-already-in-use": "Barua pepe hii tayari ina akaunti. Tafadhali ingia.",
+"auth/weak-password": "Nenosiri ni dhaifu. Tumia angalau herufi/namba 6.",
+"auth/too-many-requests": "Majaribio yamezidi. Tafadhali subiri kisha ujaribu tena.",
+"auth/network-request-failed": "Tatizo la mtandao. Hakikisha umeunganishwa kisha ujaribu tena.",
+"auth/user-disabled": "Akaunti hii imesimamishwa. Wasiliana na msimamizi.",
+"auth/operation-not-allowed": "Huduma hii haipatikani kwa sasa. Tafadhali jaribu tena baadaye."
+};
+
+return messages[error?.code] || `Imeshindikana ${action}. Tafadhali jaribu tena.`;
 }
 
 // KUBADILI TABS
@@ -376,27 +417,46 @@ await loadPendingProducts();
 
 // KUINGIA
 $("loginBtn").addEventListener("click", async () => {
+const email = validateAuthEmail();
+if (!email) return;
+
 try {
 await signInWithEmailAndPassword(
 auth,
-$("email").value.trim(),
+email,
 $("password").value
 );
 } catch (error) {
-alert("Imeshindikana kuingia: " + showError(error));
+alert(showAuthError(error, "kuingia"));
 }
 });
 
 // KUFUNGUA AKAUNTI
 $("registerBtn").addEventListener("click", async () => {
+const email = validateAuthEmail();
+if (!email) return;
+
 try {
 await createUserWithEmailAndPassword(
 auth,
-$("email").value.trim(),
+email,
 $("password").value
 );
 } catch (error) {
-alert("Imeshindikana kufungua akaunti: " + showError(error));
+alert(showAuthError(error, "kufungua akaunti"));
+}
+});
+
+// KUREJESHA NENOSIRI
+$("resetPasswordBtn").addEventListener("click", async () => {
+const email = validateAuthEmail();
+if (!email) return;
+
+try {
+await sendPasswordResetEmail(auth, email);
+alert("Maelekezo ya kubadilisha nenosiri yametumwa kwenye barua pepe yako.");
+} catch (error) {
+alert(showAuthError(error, "kutuma maelekezo ya kubadilisha nenosiri"));
 }
 });
 
