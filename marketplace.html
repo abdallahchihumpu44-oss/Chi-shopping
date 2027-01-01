@@ -534,138 +534,108 @@ button.textContent = "Tuma bidhaa kwa idhini";
 
 // BIDHAA ZA MUUZAJI
 async function loadMyProducts() {
-if (!currentUser) return;
+  if (!currentUser) return;
 
-const host = $("myProducts");
-host.replaceChildren();
+  const host = $("myProducts");
+  host.replaceChildren();
+  host.append(textElement("h3", "Bidhaa zangu"));
 
-host.append(textElement("h3", "Bidhaa zangu"));
+  try {
+    const q = query(
+      collection(db, COLLECTION),
+      where("ownerId", "==", currentUser.uid)
+    );
 
-try {
-const q = query(
-collection(db, COLLECTION),
-where("ownerId", "==", currentUser.uid)
-);
+    const snapshot = await getDocs(q);
 
-const snapshot = await getDocs(q);
+    if (snapshot.empty) {
+      host.append(textElement("p", "Bado hujatuma bidhaa.", "muted"));
+      return;
+    }
 
-if (snapshot.empty) {
-host.append(
-textElement("p", "Bado hujatuma bidhaa.", "muted")
-);
-return;
-}
+    snapshot.forEach(productDoc => {
+      const product = productDoc.data();
+      const card = document.createElement("div");
+      card.className = "card";
 
-snapshot.forEach(document => {
-const product = document.data();
-const card = document.createElement("div");
+      card.append(
+        textElement("strong", product.name || "Bidhaa"),
+        textElement("p", "Tsh " + Number(product.price || 0).toLocaleString("en-US")),
+        textElement("span", "Hali: " + (product.status || "Haijatajwa"), "status")
+      );
 
-card.className = "card";
+      host.append(card);
+    });
 
-card.append(
-textElement("strong", product.name || "Bidhaa"),
-textElement(
-"p",
-"Tsh " + Number(product.price || 0).toLocaleString("en-US")
-),
-textElement(
-"span",
-"Hali: " + (product.status || "Haijatajwa"),
-"status"
-)
-);
-
-host.append(card);
-});
-
-} catch (error) {
-host.append(
-textElement(
-"p",
-"Imeshindikana kupata bidhaa zako: " + showError(error),
-"error"
-)
-);
-}
+  } catch (error) {
+    host.append(
+      textElement("p", "Imeshindikana kupata bidhaa zako: " + showError(error), "error")
+    );
+  }
 }
 
 // BIDHAA ZINAZOSUBIRI IDHINI
 async function loadPendingProducts() {
-if (!isAdmin) return;
+  if (!isAdmin) return;
 
-const host = $("pendingProducts");
-host.replaceChildren();
+  const host = $("pendingProducts");
+  host.replaceChildren();
 
-try {
-const q = query(
-collection(db, COLLECTION),
-where("status", "==", "Pending")
-);
+  try {
+    const q = query(
+      collection(db, COLLECTION),
+      where("status", "==", "Pending")
+    );
 
-const snapshot = await getDocs(q);
+    const snapshot = await getDocs(q);
 
-if (snapshot.empty) {
-host.append(
-textElement("p", "Hakuna bidhaa zinazosubiri idhini.", "muted")
-);
-return;
+    if (snapshot.empty) {
+      host.append(textElement("p", "Hakuna bidhaa zinazosubiri idhini.", "muted"));
+      return;
+    }
+
+    snapshot.forEach(productDoc => {
+      const product = productDoc.data();
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const image = document.createElement("img");
+      image.src = product.imageUrl || "";
+      image.alt = product.name || "Bidhaa";
+      image.style.cssText = "width:130px;max-height:130px;object-fit:contain";
+
+      const approve = document.createElement("button");
+      approve.className = "primary";
+      approve.textContent = "Idhinisha bidhaa";
+      approve.addEventListener("click", () => {
+        reviewProduct(productDoc.id, "Active");
+      });
+
+      const reject = document.createElement("button");
+      reject.className = "danger";
+      reject.textContent = "Kataa bidhaa";
+      reject.addEventListener("click", () => {
+        reviewProduct(productDoc.id, "Rejected");
+      });
+
+      card.append(
+        textElement("h3", product.name || "Bidhaa"),
+        textElement("p", "Muuzaji: " + (product.storeName || "Haijatajwa")),
+        textElement("p", "Tsh " + Number(product.price || 0).toLocaleString("en-US")),
+        image,
+        approve,
+        reject
+      );
+
+      host.append(card);
+    });
+
+  } catch (error) {
+    host.append(
+      textElement("p", "Imeshindikana kupata bidhaa: " + showError(error), "error")
+    );
+  }
 }
-
-snapshot.forEach(document => {
-const product = document.data();
-const card = document.createElement("div");
-
-card.className = "card";
-
-const image = document.createElement("img");
-image.src = product.imageUrl || "";
-image.alt = product.name || "Bidhaa";
-image.style.cssText =
-"width:130px;max-height:130px;object-fit:contain";
-
-const approve = document.createElement("button");
-approve.className = "primary";
-approve.textContent = "Idhinisha bidhaa";
-
-approve.addEventListener("click", () => {
-reviewProduct(document.id, "Active");
-});
-
-const reject = document.createElement("button");
-reject.className = "danger";
-reject.textContent = "Kataa bidhaa";
-
-reject.addEventListener("click", () => {
-reviewProduct(document.id, "Rejected");
-});
-
-card.append(
-textElement("h3", product.name || "Bidhaa"),
-textElement("p", "Muuzaji: " + (product.storeName || "Haijatajwa")),
-textElement(
-"p",
-"Tsh " + Number(product.price || 0).toLocaleString("en-US")
-),
-image,
-document.createElement("br"),
-approve,
-reject
-);
-
-host.append(card);
-});
-
-} catch (error) {
-host.append(
-textElement(
-"p",
-"Imeshindikana kupata bidhaa: " + showError(error),
-"error"
-)
-);
-}
-}
-
 // ADMIN KUIDHINISHA AU KUKATAA
 async function reviewProduct(id, status) {
 if (!isAdmin || !currentUser) return;
