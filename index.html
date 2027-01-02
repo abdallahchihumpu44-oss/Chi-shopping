@@ -1242,7 +1242,33 @@ function searchProducts(){
 
  displayProducts(filtered);
 }
+function addToCart(product){
 
+ if(!product) return;
+
+ const productId = product.id ?? product.Id ??
+                   product.name ?? product.Name;
+
+ const existing = cart.find(item =>
+  String(item.id) === String(productId)
+ );
+
+ if(existing){
+  existing.quantity += 1;
+ }else{
+  cart.push({
+   ...product,
+   id: productId,
+   name: getProductField(product,"name","Name"),
+   price: Number(getProductField(product,"price","Price")) || 0,
+   image: getProductField(product,"image","Image"),
+   payment: getProductField(product,"payment","Payment"),
+   quantity: 1
+  });
+ }
+
+ updateCart();
+                   }
 function updateCart(){
 
  const count = cart.reduce(
