@@ -831,6 +831,13 @@ function getProductField(product, field, legacyField){
  return product[field] ?? product[legacyField] ?? "";
 }
 
+function getProductField(product, field, legacyField){
+ if(!product || typeof product !== "object"){
+  return "";
+ }
+ return product[field] ?? product[legacyField] ?? "";
+}
+
 function localizedProductText(product,field){
 function localizedProductText(product,field){
  const suffixes = {
