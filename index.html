@@ -820,7 +820,18 @@ function loadSavedLanguage(){
 function normalizedKey(value){
  return String(value).toLowerCase().replace(/[^a-z0-9]/g,"");
 }
+function normalizedKey(value){
+ return String(value).toLowerCase().replace(/[^a-z0-9]/g,"");
+}
 
+function getProductField(product, field, legacyField){
+ if(!product || typeof product !== "object"){
+  return "";
+ }
+ return product[field] ?? product[legacyField] ?? "";
+}
+
+function localizedProductText(product,field){
 function localizedProductText(product,field){
  const suffixes = {
   sw:["sw","kiswahili","swahili"],
